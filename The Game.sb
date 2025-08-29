@@ -1,0 +1,4001 @@
+'The numbers after variables do not show when they are used. It shows when I thought of creating them. 
+'Some variables store integers but are treated as bools. This way I can reuse the same varibale multiple times without the need to create multiple toggles. Example - If AB = 1, then this is the first time the player is visiting the animal backyard. If AB = 2, then the player is exploring, If AB = 3 then the player has colelcted the meatloaf but not yet visited the animal backyard. If AB = 5 then the player needs to collect the ray gun before playing the game. If AB = 6 then the player has finished the alien cat invasion and is exploring. If AB = 0 then the player has finished the entire game and is exploring.
+'Using Shapes.Zoom, I can resize an image, but that creates a bunch of extra transparent space. So while it looks like the image is at (0, 0) it is actually at (-100, - 150) or something like that. So there have to be some additional calculations before I can use the coordinants, or in some cases I do not do any extra calculations so the numbers are in the negatives. 
+
+Run() 
+
+Sub Run
+    GameLogo() 
+    LoadData() 
+    SetUp0()
+EndSub
+  
+Sub GameLogo
+    GraphicsWindow.Width = 1350
+    GraphicsWindow.Height = 650
+    GraphicsWindow.CanResize = "False" 
+    GraphicsWindow.Title = " "
+    CompanyLogo = Shapes.AddImage(Program.Directory + "/Graphics/CompanyLogo.jpg") 
+    Shapes.Zoom(CompanyLogo, 0.7, 0.7)
+    Shapes.Move(CompanyLogo, 150, 0) 
+    For i = 0 To 100 Step 10
+        Shapes.SetOpacity(CompanyLogo, i) 
+        Program.Delay(50) 
+    EndFor
+    Program.Delay(1500)
+    For i = 100 To 0 Step -10
+        Shapes.SetOpacity(CompanyLogo, i) 
+        Program.Delay(50) 
+    EndFor
+    Program.Delay(700)
+    Shapes.Remove(CompanyLogo)
+    GameTitle = Shapes.AddImage(Program.Directory + "/Graphics/GameTitle.jpg") 
+    Shapes.Zoom(GameTitle, 1.5, 1.5) 
+    Shapes.Move(GameTitle, 50, 50) 
+    For i = 0 To 100 Step 10 
+        Shapes.SetOpacity(GameTitle, i) 
+        Program.Delay(50) 
+    EndFor  
+    Program.Delay(1500) 
+    For i = 100 To 0 Step -10 
+        Shapes.SetOpacity(GameTitle, i) 
+        Program.Delay(50) 
+    EndFor
+EndSub
+
+Sub LoadData
+    BlueLaserImage = Program.Directory + "/Graphics/BlueLaser.png"
+    RedLaserImage = Program.Directory + "/Graphics/RedLaser.png"
+    JohnnySprite1R = Program.Directory + "/Graphics/JohnnySpriteStandingRight.png"
+    JohnnySprite1L = Program.Directory + "/Graphics/JohnnySpriteStandingLeft.png"
+    JohnnySprite2R = Program.Directory + "/Graphics/JohnnySpriteRunningRight.png"
+    JohnnySprite2L = Program.Directory + "/Graphics/JohnnySpriteRunningLeft.png"
+    AlienCatSprite = Program.Directory + "/Graphics/AlienCatSprite.png"
+    MonsterDadSprite1 = Program.Directory + "/Graphics/MonsterDadSprite.png"
+    MonsterMomSprite1 = Program.Directory + "/Graphics/MonsterMomSprite.png"
+    BluePortalImage = Program.Directory + "/Graphics/BluePortal.png"
+    RedPortalImage = Program.Directory + "/Graphics/RedPortal.png"
+    HomeLabImage = Program.Directory + "/Graphics/HomeLab.jpg"
+    AnimalLabImage = Program.Directory + "/Graphics/AnimalLab.jpg"
+    MonsterLabImage = Program.Directory + "/Graphics/MonsterLab.jpg"
+    AnimalBackyardImage = Program.Directory + "/Graphics/AnimalBackyard.png"
+    MonsterBackyardImage = Program.Directory + "/Graphics/MonsterBackyard.png"
+    AnimalKitchenImage = Program.Directory + "/Graphics/AnimalKitchen.png"
+    MonsterKitchenImage = Program.Directory + "/Graphics/MonsterKitchen.png"
+    LivingRoomImage = Program.Directory + "/Graphics/LivingRoom.jpg"
+    MonsterMazeImage = Program.Directory + "/Graphics/MonsterMaze.jpg"
+    mazeGateImage = Program.Directory + "\Graphics\MazeGate.jpg"
+    mazeKeyImage = Program.Directory + "\Graphics\MazeKey.png"
+    MonsterLabImage = Program.Directory + "\Graphics\MonsterLab.jpg" 
+    meatloafImage = Program.Directory + "/Graphics/Meatloaf.png"
+    rayGunImage = Program.Directory + "/Graphics/RayGun.png" 
+    baconGunImage = Program.Directory + "/Graphics/BaconGun.png" 
+    exitBool = "False" 
+    data = Program.Directory + "/SaveFiles/Checkpoints.txt" 
+    vN = 18 'When I first started coding this game, I did not know how many variable I would have so I made this variable. The variable number will be used in For Loops and Save Files to save the user's checkpoints and other data. 
+    AlienInvasionScores = Program.Directory + "/SaveFiles/AlienInvasionScores.txt"
+    MonsterMazeCoordinants = Program.Directory + "/SaveFiles/MonsterMazeCoordinants.txt" 
+    OrbCoordinants = Program.Directory + "\SaveFiles\MazeOrbCoordinants.txt"
+    MonsterMazeScores = Program.Directory + "\SaveFiles\MonsterMazeScores.txt" 
+    For i = 1 To 400 Step 2  'It would have taken too many lines of code to write all the coordinants, so it is written in a text document and then loaded into the array
+        k = k + 1
+        orbX[k] = File.ReadLine(OrbCoordinants, i) 
+        orbY[k] = File.ReadLine(OrbCoordinants, i+1) 
+    EndFor  
+EndSub
+
+Sub SetUp0 
+    GraphicsWindow.Clear()
+    gameplay = 0
+    escape = "False"
+    leaderBackBool = "Title"
+    z7 = "True" 
+    z4 = "False" 
+    GraphicsWindow.Clear()
+    If (exitBool = "False") Then 'Player just started the game
+        SetUp1()
+    ElseIf (exitBool = "True") Then 'Player was playing the game and just exited to go to the home page
+        TitleScreen1() 
+    EndIf  
+    While (z7 = "True") 
+        If (z4 = "True") Then 
+            z7 = "False" 
+            StartGame()
+        EndIf
+    EndWhile  
+EndSub  
+
+Sub SetUp1
+    GraphicsWindow.Title = "Johnny Test:    ULTIMATE MEATLOAF QUEST     "
+    If (File.ReadLine(AlienInvasionScores, 1) = "") or (File.ReadLine(AlienInvasionScores, 1) = " ") Then 'There are no highscores yet
+        File.WriteLine(AlienInvasionScores, 1, 5) 
+        File.WriteLine(AlienInvasionScores, 2, "Empty")
+        File.WriteLine(AlienInvasionScores, 3, 0) 
+        File.WriteLine(AlienInvasionScores, 4, 0)
+        File.WriteLine(AlienInvasionScores, 5, 0)
+    EndIf
+    If (File.ReadLine(MonsterMazeScores, 1) = "") or (File.ReadLine(MonsterMazeScores, 1) = " ") Then 'There are no highscores yet
+        File.WriteLine(MonsterMazeScores, 1, 4) 
+        File.WriteLine(MonsterMazeScores, 2, "Empty")
+        File.WriteLine(MonsterMazeScores, 3, 0) 
+        File.WriteLine(MonsterMazeScores, 4, 0)
+    EndIf
+    If (File.ReadLine(data, 1) <> "True") And (File.ReadLine(data, 1) <> "False") Then 'This means no one has used the game as yet
+        File.WriteLine(data, 1, "False") 
+        File.WriteLine(data, 2, 2)                                                     
+        For i = 3 To (vN + 2)
+            File.WriteLine(data, i, " ")
+        EndFor
+    EndIf  
+    If (File.ReadLine(data, 1) = "False") Then
+        x = 700
+        y = 300
+        SetUp2()
+    ElseIf (File.ReadLine(data, 1) = "True") Then
+       TitleScreen1()
+   EndIf
+EndSub
+
+Sub SetUp2
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 40
+    GraphicsWindow.DrawText(200, 110, "This game saves data at certain points")
+    GraphicsWindow.DrawText(270, 170, "and needs access to your files")
+    GraphicsWindow.FontSize = 50
+    Allow = Controls.AddButton("  Allow  ", 230, 330)
+    Dont = Controls.AddButton("  Don't Allow  ", x, y)
+    Controls.ButtonClicked = AlloworNot
+    z6 = "True"
+    z8 = 0
+    While (z6 = "True")
+        If (z8 = 1) Then 
+            z6 = "False"
+            TitleScreen1()
+        ElseIf (z8 = 2) Then 
+            z6 = "False" 
+            SetUp2()
+        EndIf
+    EndWhile    
+EndSub
+  
+Sub AlloworNot
+    If (Controls.LastClickedButton = Allow) Then
+        GraphicsWindow.Clear()
+        GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+        GraphicsWindow.FillRectangle(70, 70, 850, 450)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 40
+        GraphicsWindow.DrawText(200, 110, "Thank You For Your Cooperation")
+        GraphicsWindow.FontSize = 30
+        GraphicsWindow.DrawText(200, 230, "This game will automatically save data at certain checkpoints.")
+        GraphicsWindow.DrawText(200, 280, "For Manual Save press <Enter>.")
+        GraphicsWindow.FontSize = 20
+        continue = Controls.AddButton("Click to continue", 200, 410)
+        noshow = Controls.AddButton("Don't show this message again", 420, 410)
+        Controls.ButtonClicked = ButtonCheck1
+    ElseIf (Controls.LastClickedButton = Dont) Then
+        z1 = "True"
+        While (z1 = "True")
+            x = Math.GetRandomNumber(1000)
+            y = Math.GetRandomNumber(600)
+            If (x > 600) And (x < 1000) And (y > 350) And (y < 600) Then
+                z1 = "False"
+                z8 = 2
+            EndIf
+        EndWhile
+    EndIf
+EndSub
+
+Sub ButtonCheck1
+    If (Controls.LastClickedButton = noshow) Then
+        File.WriteLine(data, 1, "True")
+        Controls.Remove(noshow)
+    ElseIf (Controls.LastClickedButton = continue) Then
+        z8 = 1  
+    EndIf
+EndSub
+
+Sub TitleScreen1
+    GraphicsWindow.Clear()
+    GraphicsWindow.BrushColor = "Black"
+    name0 = ""
+    nameList = "" 'Clear the array. Start fresh. 
+    z2 = File.ReadLine(data, 2)
+    amount = 0
+    For i = 3 To z2 Step vN
+        userName0 = File.ReadLine(data, i)
+        If (userName0 <> "") And (userName0 <> " ") Then
+            amount = amount + 1
+            nameList[amount] = userName0
+        EndIf
+    EndFor
+    minimumScroll = 1
+    If (Array.GetItemCount(nameList) > 10) Then
+        maximumScroll = 10
+    ElseIf (Array.GetItemCount(nameList) <= 10) Then
+        maximumScroll = Array.GetItemCount(nameList)    
+    EndIf 
+    CreateProfiles1()  
+EndSub
+
+Sub CreateProfiles1
+    GraphicsWindow.Clear()
+    y = 50
+    GraphicsWindow.BackgroundColor = "White"
+    GraphicsWindow.BrushColor = "Black" 
+    GraphicsWindow.FontBold = "True" 
+    GraphicsWindow.FontSize = 15
+    For i = minimumScroll To maximumScroll
+        If (nameList[i] <> "") And (nameList[i] <> " ") Then 'Just in case something went wrong while loading the array
+            y = y + 50
+            nameButton = Controls.AddButton(nameList[i], 200, y)
+            Controls.SetSize(nameButton, 400, 30)
+        EndIf
+    EndFor  
+    addButton = Controls.AddButton(" + Add User", 750, 100) 
+    leaderboardButton1 = Controls.AddButton(" 👽😼     Invasion Leaderboard  👑", 750, 170)
+    leaderboardButton2 = Controls.AddButton("T⊢👹⊣⟘    Maze Leaderboard    👑", 750, 240) 
+    GraphicsWindow.FontName = "Georgia"
+    GraphicsWindow.DrawText(750, 370, "Programmed by Nathan Alex Sequeira")
+    GraphicsWindow.DrawText(750, 400, "Graphics by Caleb Smith")
+    GraphicsWindow.DrawText(750, 450, "Story by Tim Stuby and Jim Miller")
+    GraphicsWindow.DrawText(750, 480, "Based on the cartoon 'Johnny Test' by Scott Fellows")
+    GraphicsWindow.FontName = "Tahoma"
+    GraphicsWindow.FontSize = 30
+    GraphicsWindow.DrawText(320, 40, "Select User")
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 15
+    If (Array.GetItemCount(nameList) > 10) and (maximumScroll < Array.GetItemCount(nameList)) Then
+        scrollDown = Controls.AddButton("↓", 150, 550)
+    EndIf
+    If (minimumScroll > 1) Then
+        scrollUp = Controls.AddButton("↑", 150, 100)
+    EndIf  
+    Controls.ButtonClicked = ButtonCheck2
+    z6 = "True" 
+    z8 = 0
+    While (z6 = "True") 
+        If (z8 = 2) Then 
+            z6 = "False"
+            CreateProfiles1()
+        ElseIf (z8 = 1) Then 
+            z6 = "False"     
+            CreateLeaderboard1() 
+        ElseIf (z8 = 5) Then 
+            z6 = "False"      
+            CreateLeaderboard3()    
+        ElseIf (z8 = 3) Then 
+            z6 = "False" 
+            CreateProfiles1()
+        EndIf
+    EndWhile  
+    While (z10 = "True") 
+        If (z8 = 4) Then 
+            z10 = "False" 
+            TitleScreen1()
+        EndIf
+    EndWhile  
+EndSub
+
+Sub ButtonCheck2
+    reTry = "False"
+    GraphicsWindow.FontBold = "True"
+    If (Controls.LastClickedButton = addButton) Then
+        z6 = "False"
+        z10 = "True" 
+        addNewUser1()
+    ElseIf (Controls.LastClickedButton = scrollDown) Then
+        maximumScroll = maximumScroll + 1
+        minimumScroll = minimumScroll + 1 
+        z8 = 3
+    ElseIf (Controls.LastClickedButton = scrollUp) Then
+        minimumScroll = minimumScroll - 1 
+        maximumScroll = maximumScroll - 1
+        z8 = 3
+    ElseIf (Controls.LastClickedButton = leaderboardButton1) Then
+        z8 = 1
+    ElseIf (Controls.LastClickedButton = leaderboardButton2) Then
+        z8 = 5
+    Else 'The button was a user profile
+        z6 = "False"
+        z10 = "True" 
+        realName = Controls.GetButtonCaption(Controls.LastClickedButton)    
+        CheckProfiles2()
+    EndIf
+EndSub
+
+Sub addNewUser1
+    GraphicsWindow.Clear()
+    back = Controls.AddButton("← Back", 10, 10)
+    GraphicsWindow.BackgroundColor = "Cyan"
+    GraphicsWindow.DrawText(530, 250, "User Name")
+    newName1 = Controls.AddTextBox(500, 300)
+    If (reTry = "True") Then
+        GraphicsWindow.DrawText(490, 350, "This name is already in use") 
+    EndIf
+    GraphicsWindow.KeyUp = EnterCheck1  
+    Controls.ButtonClicked = ButtonCheck3
+EndSub
+
+Sub EnterCheck1
+    If (GraphicsWindow.LastKey = "Return") Then
+        newName2 = Controls.GetTextBoxText(newName1)
+        CheckProfiles1()
+    EndIf
+EndSub  
+
+Sub CheckProfiles1
+    z2 = File.ReadLine(data, 2)
+    If (newName2 = "Empty") Then 
+        reTry = "True"
+        addNewUser1()
+    Else
+        If (z2 = 2) Then 'This is the first user
+            reTry = "False"
+        Else
+            For i = 3 To z2 Step vN
+                usedName = File.ReadLine(data, i)
+                If (newName2 = usedName) Then
+                    i = z2 
+                    reTry = "True"
+                    addNewUser1()
+                Else 
+                    reTry = "False"
+                EndIf  
+            EndFor
+        EndIf  
+    EndIf  
+    If (reTry = "False") Then
+        GraphicsWindow.Clear()
+        addNewUser2()
+    EndIf  
+EndSub
+
+Sub addNewUser2
+    back = Controls.AddButton("← Back", 10, 10)
+    GraphicsWindow.BackgroundColor = "Lime"
+    GraphicsWindow.DrawText(530, 250, "PA55W0RD")
+    newPassword1 = Controls.AddTextBox(500, 300)
+    Glitch = "False" 'If you double-click Enter, then your profile is duplicated and the intro glitches. This fixes it because now nothing happens when you press a key again. 
+    GraphicsWindow.KeyUp = EnterCheck2
+    Controls.ButtonClicked = ButtonCheck3
+EndSub
+
+Sub EnterCheck2
+    If (GraphicsWindow.LastKey = "Return") And (Glitch = "False") Then
+        Glitch = "True" 
+        newPassword2 = Controls.GetTextBoxText(newPassword1)
+        z2 = File.ReadLine(data, 2)
+        File.WriteLine(data, z2 + 1, newName2)
+        File.WriteLine(data, z2 + 2, newPassword2)
+        File.WriteLine(data, 2, z2 + vN)
+        z3 = z2 + 1 'This saves the location of the user's profile so that it knows where to save the checkpoints 
+        CreateNewCheckpoint()
+        z10 = "False" 
+        z4 = "True" 
+    EndIf
+EndSub  
+    
+Sub CheckProfiles2
+    z2 = File.ReadLine(data, 2)
+    For i = 3 To z2 Step vN
+        checkingName = File.ReadLine(data, i)
+        If (checkingName = realName) Then
+            z3 = i
+            i = z2 
+            GraphicsWindow.Clear()
+            PasswordCheck1()
+        EndIf  
+    EndFor
+EndSub
+
+Sub PasswordCheck1
+    back = Controls.AddButton("← Back", 10, 10)
+    GraphicsWindow.BackgroundColor = "Lime"
+    GraphicsWindow.DrawText(530, 250, "PA55W0RD")
+    checkPassword1 = Controls.AddTextBox(500, 300)
+    If (reTry = "True") Then
+        GraphicsWindow.DrawText(500, 350, "Incorrect Password") 
+    EndIf
+    GraphicsWindow.KeyUp = EnterCheck3
+    Controls.ButtonClicked = ButtonCheck3
+EndSub
+
+Sub EnterCheck3
+    If (GraphicsWindow.LastKey = "Return") Then
+        checkPassword2 = Controls.GetTextBoxText(checkPassword1)
+        password0 = File.ReadLine(data, z3 + 1)
+        If (checkPassword2 <> password0) Then
+            reTry = "True"
+            GraphicsWindow.Clear()
+            PasswordCheck1()
+        ElseIf (checkPassword2 = password0) Then
+            GraphicsWindow.Clear()
+            LoadCheckpoint()  
+            ShowProfile() 
+        EndIf  
+    EndIf
+EndSub
+
+Sub CreateNewCheckpoint
+    date = "Last save on " + Clock.WeekDay + ", " + Clock.Day + "/" +  Clock.Month + "/" + Clock.Year + " A.D., at " + Clock.Time
+    File.WriteLine(data, z3 + 2, date) 
+    File.WriteLine(data, z3 + 3, "Introduction") 
+    File.WriteLine(data, z3 + 4, "HL")
+    File.WriteLine(data, z3 + 5, 0) 
+    File.WriteLine(data, z3 + 6, 1) 
+    File.WriteLine(data, z3 + 7, 1) 
+    File.WriteLine(data, z3 + 8, "False")
+    File.WriteLine(data, z3 + 9, "False")
+    File.WriteLine(data, z3 + 10, "False")
+    File.WriteLine(data, z3 + 11, "False")
+    File.WriteLine(data, z3 + 12, -200)
+    File.WriteLine(data, z3 + 13, 150)
+    File.WriteLine(data, z3 + 14, 0.2)
+    File.WriteLine(data, z3 + 15, "False")
+    File.WriteLine(data, z3 + 16, 0)
+    File.WriteLine(data, z3 + 17, "Intro1")
+    LoadCheckpoint()
+EndSub
+
+Sub LoadCheckpoint
+    name0 = File.ReadLine(data, z3) 
+    date = File.ReadLine(data, z3 + 2)
+    level = File.ReadLine(data, z3 + 3)
+    loc = File.ReadLine(data, z3 + 4)
+    gameplay = File.ReadLine(data, z3 + 5)
+    AB = File.ReadLine(data, z3 + 6)
+    MB = File.ReadLine(data, z3 + 7)
+    rayGunCollected = File.ReadLine(data, z3 + 8)
+    baconGunCollected = File.ReadLine(data, z3 + 9)
+    animalMeatloaf = File.ReadLine(data, z3 + 10)
+    monsterMeatloaf = File.ReadLine(data, z3 + 11)
+    x0 = File.ReadLine(data, z3 + 12)
+    y0 = File.ReadLine(data, z3 + 13)
+    zoom = File.ReadLine(data, z3 + 14)
+    finalMessage = File.ReadLine(data, z3 + 15)
+    amountCompleted = File.ReadLine(data, z3 + 16) 
+    introType = File.ReadLine(data, z3 + 17) 
+EndSub
+
+Sub SaveCheckpoint
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    date = "Last save on " + Clock.WeekDay + ", " + Clock.Day + "/" +  Clock.Month + "/" + Clock.Year + " A.D., at " + Clock.Time
+    File.WriteLine(data, z3 + 2, date) 
+    If (gameplay = 2) Then
+        level = "Alien Cat Invasion"
+    ElseIf (gameplay = 3) Then
+        level = "Monster Maze"
+    ElseIf (gameplay = 1) Then
+        If (loc = "HL") Then
+            level = "Exploring Home Lab"
+        ElseIf (loc = "AB") Then
+            level = "Exploring Animal Backyard"
+        ElseIf (loc = "MB") Then
+            level = "Exploring Monster Backyard"
+        ElseIf (loc = "AK") Then
+            level = "Exploring Animal Kitchen"
+        ElseIf (loc = "MK") Then
+            level = "Exploring Monster Kitchen"
+        ElseIf (loc = "AL") Then
+            level = "Exploring Animal Lab"
+        ElseIf (loc = "ML") Then
+            level = "Exploring Monster Lab"
+        ElseIf (loc = "LR") Then
+            level = "Exploring Monster Living Room"
+        EndIf
+    ElseIf (gameplay = 0) Then
+        level = "Introduction"
+        If (introType = "IntroBackyard") Then 
+            level = "Backyard Introduction" 
+        ElseIf (introType = "IntroInvasion") or (introType = "IntroInvasion2") Then 
+            level = "Alien Cat Invasion Introduction" 
+        ElseIf (introType = "InvasionEpilopgue") Then
+            level = "Alien Cat Invasion Epilogue"  
+        ElseIf (introType = "IntroMaze") Then
+            level = "Monster Maze Introduction"  
+        ElseIf (introType = "MazeEpilogue") Then
+            level = "Monster Maze Epilogue" 
+        EndIf
+    EndIf
+    If (gameplay = 5) Or (gameplay = 4) Then 
+        gameplay = 1
+        If (gameplay = 4) Then 
+            loc = "AB" 
+        ElseIf (gameplay = 5) Then 
+            loc = "LR" 
+        EndIf
+    EndIf  
+    File.WriteLine(data, z3 + 3, level)
+    File.WriteLine(data, z3 + 4, loc) 
+    File.WriteLine(data, z3 + 5, gameplay)
+    File.WriteLine(data, z3 + 6, AB) 
+    File.WriteLine(data, z3 + 7, MB) 
+    File.WriteLine(data, z3 + 8, rayGunCollected)
+    File.WriteLine(data, z3 + 9, baconGunCollected)
+    File.WriteLine(data, z3 + 10, animalMeatloaf)
+    File.WriteLine(data, z3 + 11, monsterMeatloaf)
+    File.WriteLine(data, z3 + 12, x0)
+    File.WriteLine(data, z3 + 13, y0)
+    File.WriteLine(data, z3 + 14, zoom)
+    File.WriteLine(data, z3 + 15, finalMessage)
+    File.WriteLine(data, z3 + 16, amountCompleted)
+    File.WriteLine(data, z3 + 17, introType)
+    GraphicsWindow.Title = "Checkpoint saved" 
+    saveTimeOld = Clock.ElapsedMilliseconds 
+EndSub
+
+Sub ShowProfile
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = "Red"
+    name1 = Controls.AddButton("Name: " + name0, 100, 100)
+    name2 = Controls.AddTextBox(100, 100)
+    Controls.HideControl(name2)
+    passwordLength = Text.GetLength(password0)  'The next six lines will hide the password with * but the bumber of * is equal to the number of characters in the password. 
+    passwordHidden = "*"                     
+    For i = 2 To passwordLength Step 1
+        passwordHidden = Text.Append(passwordHidden, "*")  
+    EndFor
+    password1 = Controls.AddButton("Password: " + passwordHidden, 100, 150)
+    password2 = Controls.AddTextBox(100, 150)
+    Controls.HideControl(password2)
+    GraphicsWindow.DrawText(100, 235, date)
+    GraphicsWindow.DrawText(100, 250, level)
+    percentComplete = Math.Round((amountCompleted / 5) * 100)
+    GraphicsWindow.DrawText(100, 270, percentComplete + "% completed")
+    start1 = Controls.AddButton("Continue Game", 100, 350)
+    start2 = Controls.AddButton("Restart Game", 100, 400)
+    Controls.Remove(cancel) 
+    back = Controls.AddButton("← Back", 10, 10)
+    Controls.ButtonClicked = ButtonCheck3 
+EndSub
+
+Sub ButtonCheck3
+    If (Controls.LastClickedButton = name1) Then
+        Controls.HideControl(name1)
+        Controls.ShowControl(name2)
+        Controls.SetTextBoxText(name2, name0)
+        Controls.Remove(cancel)
+        cancel = Controls.AddButton("✘ Cancel", 350, 100)
+        Controls.HideControl(back)  
+        GraphicsWindow.KeyUp = ChangeProfile
+        Controls.ButtonClicked = ButtonCheck4
+    ElseIf (Controls.LastClickedButton = password1) Then
+        Controls.HideControl(password1)
+        Controls.ShowControl(password2)
+        Controls.SetTextBoxText(password2, password0)
+        Controls.Remove(cancel)
+        cancel = Controls.AddButton("✘ Cancel", 350, 150)
+        Controls.HideControl(back)    
+        GraphicsWindow.KeyUp = ChangeProfile
+        Controls.ButtonClicked = ButtonCheck4
+    ElseIf (Controls.LastClickedButton = start1) Then
+        z10 = "False"
+        z4 = "True" 
+    ElseIf (Controls.LastClickedButton = start2) Then
+        z10 = "False" 
+        CreateNewCheckpoint()
+        z4 = "True" 
+    ElseIf (Controls.LastClickedButton = back) Then
+        z8 = 4
+    EndIf
+EndSub
+
+Sub ButtonCheck4
+    If (Controls.LastClickedButton = cancel) Then
+        ShowProfile()  
+    Else
+        Controls.ShowControl(name1)
+        Controls.HideControl(name2)
+        Controls.ShowControl(password1)
+        Controls.HideControl(password2)
+        ButtonCheck3()
+    EndIf
+EndSub
+
+Sub ChangeProfile
+    If (GraphicsWindow.LastKey = "Return") Then
+        If (Controls.LastTypedTextBox = name2) Then
+            name0 = Controls.GetTextBoxText(name2)
+            File.WriteLine(data, z3, name0)
+        ElseIf (Controls.LastTypedTextBox = password2) Then
+            password0 = Controls.GetTextBoxText(password2)
+            passwordLength = Text.GetLength(password0)
+            passwordHidden = "*"
+            For i = 2 To passwordLength Step 1
+                passwordHidden = Text.Append(passwordHidden, "*")
+            EndFor
+            Controls.SetButtonCaption(password1, "Password: " + passwordHidden) 
+            File.WriteLine(data, z3 + 1, password0) 
+        EndIf
+        ShowProfile()
+    EndIf
+EndSub  
+
+Sub StartGame
+    reload = "False" 
+    LoadCheckpoint() 
+    If (gameplay = 1) Then
+        AreaCreate()
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        Shapes.Move(JohnnySprite0, x0, y0)
+        GeneralGamePlay()  
+    ElseIf (gameplay = 2) Then
+        JohnnyHealth = 500
+        round2 = 1
+        AreaCreate()
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        Shapes.Move(JohnnySprite0, x0, y0)
+        InvasionGameplay()
+    ElseIf (gameplay = 3) Then
+        loc = "MM" 
+        AreaCreate()
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+        Shapes.Move(JohnnySprite0, 400, 125)
+        MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+        Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterDadSprite0, -30, 250)
+        MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+        Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterMomSprite0, 900, 84)
+        GraphicsWindow.FontSize = 100
+        GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(64, 36, 180) 
+        startingTimer = Shapes.AddText("Starting in...") 
+        Shapes.Move(startingTimer, 400, 250) 
+        For a = 3 To 0 Step -1 
+            Program.Delay(1000) 
+            For b = 100 To 0 Step -10 
+                Shapes.SetOpacity(startingTimer, b) 
+                Program.Delay(50)
+            EndFor  
+            If (a = 0) Then   
+                Shapes.Move(startingTimer, 570, 270)  
+                Shapes.SetText(startingTimer, "Go")   
+            Else
+                Shapes.Move(startingTimer, 600, 280)  
+                Shapes.SetText(startingTimer, a) 
+            EndIf
+            For b = 0 To 100 Step 10 
+                Shapes.SetOpacity(startingTimer, b) 
+                Program.Delay(50)
+            EndFor   
+        EndFor
+        Shapes.Remove(startingTimer)  
+        MazeGamePlay() 
+    ElseIf (gameplay = 0) Then
+        If (introType = "IntroBackyard") Then 
+            AreaCreate()
+        ElseIf (introType = "IntroInvasion") Then 
+            loc = "IM" 
+            AreaCreate()
+            IntroInvasion()
+        ElseIf (introType = "IntroInvasion2") Then 
+            loc = "IM" 
+            AreaCreate()
+            IntroInvasion2()    
+        ElseIf (introType = "InvasionEpilopgue") Then
+            InvasionEpilogue() 
+        ElseIf (introType = "IntroMaze") Then 
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.20, 0.20) 
+            Shapes.Move(JohnnySprite0, 380, -230)
+            IntroMaze()
+        ElseIf (introType = "MazeEpilogue") Then 
+            MazeEpilogue()
+        ElseIf (introType = "Intro1") Then 
+            Intro1()
+        EndIf
+    EndIf    
+EndSub    
+    
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''          T H E   G A M E           ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+'Introductions
+
+Sub Intro1
+    introType = "Intro1" 
+    GraphicsWindow.Clear()
+    loc = "HL" 
+    AreaCreate()
+    z4 = 0
+    z6 = "True"
+    GraphicsWindow.PenWidth = 10
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.BrushColor = "Yellow"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.DrawText(80, 610, "Johnny: ”Captain's Log Day." + Clock.Day + " of the Ultimate Meatloaf Quest.”")
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    Controls.ButtonClicked = NextSentence1
+    While z6 = "True"
+        If (z4 = 7) Then
+            z6 = "False"
+            Continue1()
+        EndIf
+    EndWhile
+EndSub
+
+Sub NextSentence1
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”I have ”borrowed” a trans-dimensional portal from my genius sisters.”")
+    ElseIf (z4 = 2) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”My mission, to travel to an alternate Porkbelly and find the perfect meatloaf that can replace Dad's barfloaf.”")
+    ElseIf (z4 = 3) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Is it dangerous? Yes. Will I meet monsters or evil cats? Maybe.”")
+    ElseIf (z4 = 4) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”But I have to do this. I cannot survive another day eating Dad's barfloaf. Now, TO ADVENTURE.”")
+    ElseIf (z4 = 5) Then
+        Shapes.Remove(JohnnySprite0)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "White"
+        GraphicsWindow.FontBold = "False" 
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(50, 610, "  Use the <arrow keys> or <WASD> to move Johnny.          Press <Shift> to gain a boost.          Press <esc> to exit game.")
+    ElseIf (z4 = 6) Then
+        Shapes.Remove(JohnnySprite0)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "White"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 600, "The game will automatically save data at certain points.      Press <Enter> to manually create a checkpoint.")
+        GraphicsWindow.DrawText(80, 625, "Press <Space> to reload game to the last savefile.")
+        GraphicsWindow.FontBold = "True"
+    EndIf
+EndSub  
+
+Sub Continue1
+    loc = "HL"
+    AreaCreate()
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+    Shapes.Move(JohnnySprite0, 400, 200)
+    gameplay = 1
+    GeneralGamePlay()
+ EndSub
+
+Sub IntroBackyard
+    gameplay = 0
+    introType = "IntroBackyard" 
+    GraphicsWindow.Title = "Saving. Please Wait." 
+    SaveCheckpoint()
+    If (loc = "AB") Then
+        GraphicsWindow.PenWidth = 10
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+        Shapes.Move(JohnnySprite0, -200, 150)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.FontBold = "True"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”The portal didn't work. I'm back in my backyard. But it smells like Dukey peed everywhere.”")
+        AB = 2
+    ElseIf (loc = "MB") Then
+        GraphicsWindow.PenWidth = 10
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+        Shapes.Move(JohnnySprite0, -200, 150)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.FontBold = "True"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Woah. Something is wrong with this universe.”")
+        MB = 2
+    EndIf
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton2 = Controls.AddButton("Next", 1290, 620)
+    z6 = "True"
+    z5 = 4
+    z4 = 0 
+    Controls.ButtonClicked = Continue7
+    While (z6 = "True") 
+        If (z4 = 1) Then
+            z6 = "False"
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+            If (loc = "AB") Then
+                Shapes.Move(JohnnySprite0, 320, -60)
+            ElseIf (loc = "MB") Then
+                Shapes.Move(JohnnySprite0, 550, -60)
+            EndIf
+            gameplay = 1
+            GeneralGamePlay()
+        EndIf
+    EndWhile  
+EndSub
+
+Sub Continue7 
+    z4 = 1
+EndSub
+
+Sub IntroInvasion
+    GraphicsWindow.PenWidth = 10
+    gameplay = 0
+    introType = "IntroInvasion" 
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    SaveCheckpoint()
+    z4 = 0
+    z5 = 4
+    z6 = "True"
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    Shapes.HideShape(JohnnySprite0)
+    GeneralFelicette = Shapes.AddImage(AlienCatSprite)
+    Shapes.Zoom(GeneralFelicette, 0.25, 0.25)
+    Shapes.Move(GeneralFelicette, -190, 400)
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    GraphicsWindow.BrushColor = "Cyan"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.DrawText(80, 610, "General Félicette: ”Meow meow meow... meow meow meow meow. MEOOOOWWWWW”")
+    Controls.ButtonClicked = NextSentence2
+    While (z6 = "True")
+        If (z4 = 9) Then    
+            z6 = "False" 
+            If (rayGunCollected = "True") Then
+                round2 = 1
+                JohnnyHealth = 500
+                loc = "IM"
+                JohnnyHealth = 500
+                round2 = 1
+                gameplay = 2
+                AB = 4
+                AreaCreate()
+                JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+                Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+                Shapes.Move(JohnnySprite0, 400, 150)
+                interactButton = "False" 'This is a glitch. 
+                lastKey = "Not F" 'I do not know why it is happening so I added these 2 lines
+                GraphicsWindow.Title = "Saving. Please Wait" 
+                SaveCheckpoint()
+                InvasionGameplay()
+            ElseIf (rayGunCollected = "False") Then
+                AB = 4
+                gameplay = 1
+                loc = "AK"
+                AreaCreate()
+                JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+                Shapes.Zoom(JohnnySprite0, 0.20, 0.20) 
+                x0 = -23
+                y0 = -183.5
+                Shapes.Move(JohnnySprite0, x0, y0)
+                lastKey = "Not F" 
+                interactButton = "False"
+                GraphicsWindow.Title = "Saving. Please Wait" 
+                SaveCheckpoint()
+                GeneralGamePlay()
+            EndIf
+        EndIf  
+    EndWhile  
+EndSub
+
+Sub NextSentence2
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        Shapes.HideShape(GeneralFelicette)
+        Shapes.ShowShape(JohnnySprite0)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Umm... what?”")
+    ElseIf (z4 = 2) Then
+        Shapes.HideShape(JohnnySprite0)
+        Shapes.ShowShape(GeneralFelicette)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Cyan"
+        GraphicsWindow.DrawText(80, 610, "General Félicette: ”Sorry, my universal translator was off. As I was saying...”")
+    ElseIf (z4 = 3) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Cyan"
+        GraphicsWindow.DrawText(80, 610, "General Félicette: ”Citizens of Dogbelly, we hail from Planet Catstopolis, and we are here to-”")    
+    ElseIf (z4 = 4) Then
+        Shapes.HideShape(GeneralFelicette)
+        Shapes.ShowShape(JohnnySprite0)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Cool, Alien Cats”")   
+    ElseIf (z4 = 5) Then
+        Shapes.HideShape(JohnnySprite0)
+        Shapes.ShowShape(GeneralFelicette)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Cyan"
+        GraphicsWindow.DrawText(80, 610, "General Félicette: ”Wait... what..? You're a human. You can't talk. You're supposed to be the dog's pet.”")
+    ElseIf (z4 = 6) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Cyan"
+        GraphicsWindow.DrawText(80, 600, "General Félicette: ”FELINETROOPERS, capture that flaming haired boy. I want him taken back to Catstopolis and")
+        GraphicsWindow.DrawText(260, 625, "  dissected.”")
+    ElseIf (z4 = 7) Then
+        Shapes.HideShape(GeneralFelicette)
+        Shapes.ShowShape(JohnnySprite0)   
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Say what?”")
+    ElseIf (z4 = 8) Then
+        GraphicsWindow.Clear()
+        GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 80
+        GraphicsWindow.FontBold = "True"
+        GraphicsWindow.FontItalic = "True"
+        GraphicsWindow.DrawText(300, 80, "Alien Cat Invasion")
+        GraphicsWindow.FontSize = 20
+        GraphicsWindow.FontItalic = "False"
+        GraphicsWindow.DrawText(600, 180, "Minigame")
+        GraphicsWindow.FontBold = "False"
+        GraphicsWindow.FontSize = 25
+        If (rayGunCollected = "True") Then
+            GraphicsWindow.DrawText(100, 300, "Hold or click and drag the <mouse> to shoot lasers")
+            GraphicsWindow.DrawText(100, 350, "Use the <arrow keys> or <WASD> to dodge the alien cats and their lasers.")
+            GraphicsWindow.FontSize = 10
+            GraphicsWindow.DrawText(100, 450, "**Note** The game will lag if there are too many lasers on screen. You can use this to slow everything down and make it easier to dodge and aim.")
+            GraphicsWindow.DrawText(100, 470, "         During this lag, Johnny might jump to a different spot before moving if you spam the buttons. The laser collision might not register at first, but later you or the alien cats might suddenly loose lots of health.")
+            GraphicsWindow.DrawText(100, 490, "         So wait for all the lasers to dissappear so that the game can resume at normal speed with no glitches")
+        ElseIf (rayGunCollected = "False") Then
+            GraphicsWindow.DrawText(100, 300, "You do not have the required tools to play this minigame.")   
+            GraphicsWindow.DrawText(100, 350, "Continue exploring the world and come back later.")
+        EndIf  
+        GraphicsWindow.FontSize = 20
+        GraphicsWindow.FontBold = "True"  
+        continueButton = Controls.AddButton("Continue", 1100, 550)
+    EndIf
+EndSub
+
+Sub IntroInvasion2
+    gameplay = 0
+    introType = "IntroInvasion2" 
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    SaveCheckpoint()
+    GraphicsWindow.PenWidth = 10
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    Shapes.HideShape(JohnnySprite0)
+    GeneralFelicette = Shapes.AddImage(AlienCatSprite)
+    Shapes.Zoom(GeneralFelicette, 0.25, 0.25)
+    Shapes.Move(GeneralFelicette, -190, 400)
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    GraphicsWindow.BrushColor = "Cyan"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.DrawText(80, 610, "General Félicette: ”So you're back?”")
+    z4 = 0
+    z6 = "True"
+    Controls.ButtonClicked = NextSentence3
+    While (z6 = "True")
+        If (z4 = 1) Then
+            round2 = 1
+            JohnnyHealth = 500
+            loc = "IM"
+            gameplay = 2
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+            Shapes.Move(JohnnySprite0, 400, 150)
+            GraphicsWindow.Title = "Saving. Please Wait" 
+            interactButton = "False"
+            SaveCheckpoint()
+            InvasionGameplay()
+        EndIf  
+    EndWhile  
+EndSub
+
+Sub NextSentence3
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Alien Cat Invasion")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.DrawText(600, 180, "Minigame")
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    GraphicsWindow.DrawText(100, 300, "Hold or click and drag the <mouse> to shoot lasers")
+    GraphicsWindow.DrawText(100, 350, "Use the <arrow keys> or <WASD> to dodge the alien cats and their lasers.")
+    GraphicsWindow.FontSize = 10
+    GraphicsWindow.DrawText(100, 450, "**Note** The game will lag if there are too many lasers on screen. You can use this to slow everything down and make it easier to dodge and aim.")
+    GraphicsWindow.DrawText(100, 470, "         During this lag, Johnny might jump to a different spot before moving if you spam the buttons. The laser collision might not register at first, but later you or the alien cats might suddenly loose lots of health.")
+    GraphicsWindow.DrawText(100, 490, "         So wait for all the lasers to dissappear so that the game can resume at normal speed with no glitches")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontBold = "True"  
+    continueButton = Controls.AddButton("Continue", 1100, 550)
+    Controls.ButtonClicked = Continue3
+EndSub
+
+Sub Continue3
+    z4 = 1
+EndSub
+    
+Sub InvasionEpilogue
+    GraphicsWindow.PenWidth = 10
+    gameplay = 0
+    introType = "InvasionEpilogue" 
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    SaveCheckpoint()
+    z4 = 0
+    z5 = 4
+    z6 = "True"
+    loc = "AB"
+    AB = 6
+    AreaCreate()
+    Controls.HideControl(tip5) 
+    GeneralFelicette = Shapes.AddImage(AlienCatSprite)
+    Shapes.Zoom(GeneralFelicette, 0.25, 0.25)
+    Shapes.Move(GeneralFelicette, -190, 400)
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    Shapes.HideShape(GeneralFelicette) 
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    GraphicsWindow.BrushColor = "Yellow"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "False" 
+    GraphicsWindow.DrawText(80, 610, "Johnny: ”Surrender alien cats!”")
+    Controls.ButtonClicked = NextSentence4
+    While (z6 = "True")
+        If (z4 = 2) Then  
+            GraphicsWindow.Clear()    
+            loc = "AB"
+            AB = 6
+            amountCompleted = amountCompleted + 1
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+            Shapes.Move(JohnnySprite0, 400, 150)
+            jSpriteDirection = "Right"
+            jSpriteRunning = "True" 
+            gameplay = 1
+            GeneralGamePlay()
+        EndIf  
+    EndWhile  
+EndSub
+
+Sub NextSentence4
+    z4 = z4 + 1
+    If (z4 = 1) Then 
+        Shapes.HideShape(JohnnySprite0) 
+        Shapes.ShowShape(GeneralFelicette) 
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Cyan"
+        GraphicsWindow.DrawText(80, 610, "General Félicette: ”Retreat! The Flaming Haired Boy is too poweful.”")
+    EndIf
+EndSub
+
+Sub IntroMaze  'This intro also has movement along with dialogue, so it will have 2 of each sprite. Sprite 1 is the image. SpriteO is moved. SpirteD is for dialogue
+    GraphicsWindow.PenWidth = 10
+    z4 = 0
+    z5 = 4
+    z6 = "True"
+    Controls.Remove(tip8) 
+    Controls.Remove(tip18)
+    introType = "IntroMaze"  
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    SaveCheckpoint()
+    MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+    Shapes.Zoom(MonsterDadSprite0, 0.40, 0.40)
+    Shapes.Move(MonsterDadSprite0, 150, -200)
+    Shapes.Animate(MonsterDadSprite0, 150, 10, 1000)
+    GraphicsWindow.BrushColor = "Brown" 
+    dialogueBox = Shapes.AddRectangle(1400, 100)
+    Shapes.Move(dialogueBox, -10, 590)
+    JohnnySpriteD = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySpriteD, 0.20, 0.20)
+    Shapes.Move(JohnnySpriteD, -200, 150)
+    Shapes.HideShape(JohnnySpriteD)
+    MonsterDadSpriteD = Shapes.AddImage(MonsterDadSprite1) 
+    Shapes.Zoom(MonsterDadSpriteD, 0.45, 0.45)
+    Shapes.Move(MonsterDadSpriteD, -30, 370)
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(150, 111, 212)
+    dialogueMonsterDad = Shapes.AddText("Monster Dad: ”Hello, Johnny.”")
+    Shapes.Move(dialogueMonsterDad, 80, 620) 
+    GraphicsWindow.BrushColor = "Yellow"
+    dialogueJohnny = Shapes.AddText("Johnny")
+    Shapes.Move(dialogueJohnny, 80, 620)  
+    Shapes.HideShape(dialogueJohnny) 
+    Controls.ButtonClicked =  NextSentence8
+    While (z6 = "True")
+        If (z4 = 13) Then    
+            z6 = "False"
+            gameplay = 3 
+            loc = "MM" 
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+            Shapes.Move(JohnnySprite0, 400, 125)
+            MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+            Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+            Shapes.Move(MonsterDadSprite0, -30, 250)
+            MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+            Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+            Shapes.Move(MonsterMomSprite0, 900, 84)
+            GraphicsWindow.Title = "Saving. Please Wait" 
+            SaveCheckpoint()
+            GraphicsWindow.FontSize = 100
+            GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(64, 36, 180) 
+            startingTimer = Shapes.AddText("Starting in...") 
+            Shapes.Move(startingTimer, 400, 250) 
+            For a = 3 To 0 Step -1 
+                Program.Delay(1000) 
+                For b = 100 To 0 Step -10 
+                    Shapes.SetOpacity(startingTimer, b) 
+                    Program.Delay(50)
+                 EndFor  
+                 If (a = 0) Then   
+                     Shapes.Move(startingTimer, 570, 270)  
+                     Shapes.SetText(startingTimer, "Go")   
+                 Else
+                 Shapes.Move(startingTimer, 600, 280)  
+                 Shapes.SetText(startingTimer, a) 
+                 EndIf
+                 For b = 0 To 100 Step 10 
+                     Shapes.SetOpacity(startingTimer, b) 
+                     Program.Delay(50)
+                 EndFor   
+            EndFor
+            Shapes.Remove(startingTimer)  
+            MazeGamePlay() 
+        EndIf
+    EndWhile
+EndSub
+  
+Sub NextSentence8
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        Shapes.HideShape(MonsterDadSpriteD)
+        Shapes.ShowShape(JohnnySpriteD)
+        Shapes.HideShape(dialogueMonsterDad)
+        Shapes.ShowShape(dialogueJohnny)
+        Shapes.SetText(dialogueJohnny, "Johnny: ”DAD! What's wrong with your face?”")
+    ElseIf (z4 = 2) Then
+        Shapes.ShowShape(MonsterDadSpriteD)
+        Shapes.HideShape(JohnnySpriteD)
+        Shapes.HideShape(dialogueJohnny)
+        Shapes.ShowShape(dialogueMonsterDad)
+        Shapes.SetText(dialogueMonsterDad, "Monster Dad: ”.........”") 
+    ElseIf (z4 = 3) Then
+        Shapes.HideShape(MonsterDadSpriteD)
+        Shapes.ShowShape(JohnnySpriteD)
+        Shapes.HideShape(dialogueMonsterDad)
+        Shapes.ShowShape(dialogueJohnny)
+        Shapes.SetText(dialogueJohnny, "Johnny: ”OK, I'm just gonna go to my room?”")
+        Shapes.Animate(JohnnySprite0, 700, 300, 2000)
+    ElseIf (z4 = 4) Then
+        Shapes.Remove(JohnnySprite0)
+        Shapes.ShowShape(MonsterDadSpriteD)
+        Shapes.HideShape(JohnnySpriteD)
+        Shapes.HideShape(dialogueJohnny)
+        Shapes.ShowShape(dialogueMonsterDad)
+        Shapes.SetText(dialogueMonsterDad, "Monster Dad: ”YOU'RE NOT MY JOHNNY!”") 
+        Shapes.Animate(MonsterDadSprite0, 900, 500, 3000)
+    ElseIf (z4 = 5) Then
+        GraphicsWindow.Clear()
+        GraphicsWindow.DrawResizedImage(LivingRoomImage, 0, 0, 1360, 670) 
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+        Shapes.Move(JohnnySprite0, -150, 300)
+        Shapes.Animate(JohnnySprite0, 350, 40, 2000)
+        MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+        Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterDadSprite0, -150, 700)
+        Shapes.Animate(MonsterDadSprite0, 0, 250, 3000) 
+        MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+        Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterMomSprite0, 900, 100)
+        GraphicsWindow.BrushColor = "Brown" 
+        dialogueBox = Shapes.AddRectangle(1400, 100)
+        Shapes.Move(dialogueBox, -10, 590)
+        JohnnySpriteD = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySpriteD, 0.20, 0.20)
+        Shapes.Move(JohnnySpriteD, -200, 150)
+        Shapes.HideShape(JohnnySpriteD)
+        MonsterDadSpriteD = Shapes.AddImage(MonsterDadSprite1) 
+        Shapes.Zoom(MonsterDadSpriteD, 0.45, 0.45)
+        Shapes.Move(MonsterDadSpriteD, -30, 370)
+        Shapes.HideShape(MonsterDadSpriteD) 
+        MonsterMomSpriteD = Shapes.AddImage(MonsterMomSprite1) 
+        Shapes.Zoom(MonsterMomSpriteD, 0.45, 0.45)
+        Shapes.Move(MonsterMomSpriteD, -80, 390)
+        Shapes.HideShape(MonsterMomSpriteD) 
+        GraphicsWindow.FontSize = "10"
+        GraphicsWindow.BrushColor = "Black"
+        NextButton1 = Controls.AddButton("Next", 1290, 620)
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(150, 111, 212)
+        dialogueMonsterDad = Shapes.AddText("--")  
+        Shapes.HideShape(dialogueMonsterDad)   
+        Shapes.Move(dialogueMonsterDad, 80, 620) 
+        GraphicsWindow.BrushColor = "Yellow"
+        dialogueJohnny = Shapes.AddText("--")
+        Shapes.Move(dialogueJohnny, 80, 620)  
+        Shapes.HideShape(dialogueJohnny)  
+        GraphicsWindow.BrushColor = "Lime"
+        dialogueMonsterMom = Shapes.AddText("---") 
+        Shapes.Move(dialogueMonsterMom, 80, 620)
+        Shapes.HideShape(dialogueMonsterMom) 
+    ElseIf (z4 = 6) Then
+        Shapes.Move(JohnnySprite0, 350, 40)
+        Shapes.Move(MonsterDadSprite0, 0, 250) 
+        Shapes.ShowShape(dialogueJohnny) 
+        Shapes.ShowShape(JohnnySpriteD) 
+        Shapes.SetText(dialogueJohnny, "Johnny:  ”Woah! The art style took a big change.”") 
+    ElseIf (z4 = 7) Then 
+        Shapes.HideShape(dialogueJohnny) 
+        Shapes.HideShape(JohnnySpriteD) 
+        Shapes.ShowShape(dialogueMonsterMom) 
+        Shapes.ShowShape(MonsterMomSpriteD) 
+        Shapes.SetText(dialogueMonsterMom, "Monster Mom: ”Johnny! You look pale.”") 
+    ElseIf (z4 = 8) Then
+        Shapes.HideShape(MonsterMomSpriteD)
+        Shapes.ShowShape(MonsterDadSpriteD)
+        Shapes.HideShape(dialogueMonsterMom)  
+        Shapes.ShowShape(dialogueMonsterDad)
+        Shapes.SetText(dialogueMonsterDad, "Monster Dad: ”That not Johnny. That Not Johnny”") 
+    ElseIf (z4 = 9) Then
+        Shapes.HideShape(MonsterDadSpriteD)
+        Shapes.ShowShape(MonsterMomSpriteD) 
+        Shapes.HideShape(dialogueMonsterDad)  
+        Shapes.ShowShape(dialogueMonsterMom)
+        Shapes.SetText(dialogueMonsterMom, "Monster Mom: ”WHAT?!”")
+    ElseIf (z4 = 10) Then
+        For i = 1 To 3
+            GraphicsWindow.Hide()
+            Program.Delay(100) 
+            GraphicsWindow.Show() 
+            Program.Delay(100) 
+        EndFor  
+        GraphicsWindow.Clear()
+        GraphicsWindow.DrawResizedImage(MonsterMazeImage, 0, 0, 1360, 670) 
+        GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+        For i = 1 To 3
+            GraphicsWindow.Hide()
+            Program.Delay(100) 
+            GraphicsWindow.Show() 
+            Program.Delay(100) 
+        EndFor  
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+        Shapes.Move(JohnnySprite0, 400, 125) 
+        MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+        Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterDadSprite0, -30, 250)
+        MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+        Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+        Shapes.Move(MonsterMomSprite0, 900, 84)
+        GraphicsWindow.BrushColor = "Brown" 
+        dialogueBox = Shapes.AddRectangle(1400, 100)
+        Shapes.Move(dialogueBox, -10, 590)
+        JohnnySpriteD = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySpriteD, 0.20, 0.20)
+        Shapes.Move(JohnnySpriteD, -200, 150)
+        MonsterMomSpriteD = Shapes.AddImage(MonsterMomSprite1) 
+        Shapes.Zoom(MonsterMomSpriteD, 0.45, 0.45)
+        Shapes.Move(MonsterMomSpriteD, -80, 390)
+        Shapes.HideShape(MonsterMomSpriteD) 
+        GraphicsWindow.FontSize = "10"
+        GraphicsWindow.BrushColor = "Black"
+        NextButton1 = Controls.AddButton("Next", 1290, 620)
+        GraphicsWindow.FontSize = "20" 
+        GraphicsWindow.BrushColor = "Yellow"
+        dialogueJohnny = Shapes.AddText("Johnny: ”Didn't see that coming.”")
+        Shapes.Move(dialogueJohnny, 80, 620)
+        GraphicsWindow.BrushColor = "Lime"
+        dialogueMonsterMom = Shapes.AddText("--")
+        Shapes.Move(dialogueMonsterMom, 80, 620)   
+        Shapes.HideShape(dialogueMonsterMom)  
+    ElseIf (z4 = 11) Then 
+        Shapes.HideShape(JohnnySpriteD) 
+        Shapes.HideShape(dialogueJohnny) 
+        Shapes.ShowShape(MonsterMomSpriteD) 
+        Shapes.ShowShape(dialogueMonsterMom) 
+        Shapes.SetText(dialogueMonsterMom, "Monster Mom: ”Get Not Johnny”")
+    ElseIf (z4 = 12) Then 
+        GraphicsWindow.Clear() 
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 80
+        GraphicsWindow.FontBold = "True"
+        GraphicsWindow.FontItalic = "True"
+        GraphicsWindow.DrawText(350, 80, "Monster Maze")
+        GraphicsWindow.FontSize = 20
+        GraphicsWindow.FontItalic = "False"
+        GraphicsWindow.DrawText(600, 180, "Minigame")
+        GraphicsWindow.FontBold = "False"
+        GraphicsWindow.FontSize = 25
+        GraphicsWindow.DrawText(100, 300, "Collect the Keys to unlock the Gate blocking the staircase to the Lab.")
+        GraphicsWindow.DrawText(100, 350, "Use the <arrow keys> or <WASD> to run away from the Monster Parents.")
+        GraphicsWindow.FontSize = 20
+        GraphicsWindow.FontBold = "True"  
+        continueButton = Controls.AddButton("Continue", 1100, 550)
+    EndIf
+EndSub
+
+Sub MazeEpilogue
+    Shapes.Animate(JohnnySprite0, x4+500, y4-100, 3000) 
+    Program.Delay(3000) 
+    introType = "MazeEpilogue" 
+    loc = "ML"
+    AreaCreate()
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R) 
+    Shapes.Zoom(JohnnySprite0, 0.17, 0.17)
+    Shapes.Move(JohnnySprite0, 440, 30) 
+    jSpriteDirection = "Right" 
+    jSpriteRunning = "False" 
+    MB = 3
+    gameplay = 1
+    amountCompleted = amountCompleted + 1
+    GraphicsWindow.Title = "Saving. Please Wait" 
+    SaveCheckpoint()
+    GeneralGamePlay()    
+EndSub
+  
+Sub Restart1
+    GraphicsWindow.Clear()
+    gameplay = 0
+    z4 = 0
+    z6 = "True"
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Game Over")
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    restartMinigame = Controls.AddButton("Restart minigame", 100, 300)
+    backHome = Controls.AddButton("Back to home screen", 100, 400)
+    Controls.ButtonClicked = Restart3
+    While (z6 = "True") 
+        If (z4 = 1) Then
+            z6 = "False"
+            If (minigame = "Invasion") Then
+                round2 = 1
+                JohnnyHealth = 500
+                loc = "IM"
+            ElseIf (minigame = "Maze") Then
+                gameplay = 3
+                loc = "MM"
+            EndIf
+            AreaCreate()
+            If (minigame = "Invasion") Then
+                JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+                Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+                Shapes.Move(JohnnySprite0, 400, 150)
+                gameplay = 2
+                InvasionGameplay()
+            ElseIf (minigame = "Maze") Then
+                JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+                Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+                Shapes.Move(JohnnySprite0, 400, 125)
+                MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+                Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+                Shapes.Move(MonsterDadSprite0, -30, 250)
+                MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+                Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+                Shapes.Move(MonsterMomSprite0, 900, 84)
+                GraphicsWindow.FontSize = 100
+                GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(64, 36, 180) 
+                GraphicsWindow.FontBold = "True" 
+                startingTimer = Shapes.AddText("Starting in...") 
+                Shapes.Move(startingTimer, 400, 250) 
+                For a = 3 To 0 Step -1 
+                    Program.Delay(1000) 
+                    For b = 100 To 0 Step -10 
+                        Shapes.SetOpacity(startingTimer, b) 
+                        Program.Delay(50)
+                     EndFor  
+                     If (a = 0) Then   
+                         Shapes.Move(startingTimer, 570, 270)  
+                         Shapes.SetText(startingTimer, "Go")   
+                     Else
+                         Shapes.Move(startingTimer, 600, 280)  
+                         Shapes.SetText(startingTimer, a) 
+                     EndIf
+                     For b = 0 To 100 Step 10 
+                         Shapes.SetOpacity(startingTimer, b) 
+                         Program.Delay(50)
+                     EndFor   
+                 EndFor
+                 Shapes.Remove(startingTimer)  
+                 MazeGamePlay() 
+            EndIf
+        ElseIf (z4 = 2) Then  
+            z6 = "False"
+            exitBool = "True"
+            SetUp0() 
+        EndIf  
+    EndWhile
+EndSub
+
+Sub Restart3
+    If (Controls.LastClickedButton = restartMinigame) Then
+        z4 = 1
+    ElseIf (Controls.LastClickedButton = backHome) Then
+        z4 = 2
+    EndIf  
+EndSub
+
+Sub IntroInvasion3
+    z6 = "True"
+    z4 = 0
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Alien Cat Invasion")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.DrawText(600, 180, "Minigame")
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    GraphicsWindow.DrawText(100, 250, "Survive as long as you can.")
+    GraphicsWindow.DrawText(100, 300, "Your health resets after every round, but the number of enemies increases by 5.")
+    GraphicsWindow.DrawText(100, 400, "Hold or click and drag the <mouse> to shoot lasers")
+    GraphicsWindow.DrawText(100, 450, "Use the <arrow keys> or <WASD> to dodge the alien cats and their lasers.")
+    GraphicsWindow.FontSize = 10
+    GraphicsWindow.DrawText(100, 550, "**Note** The game will lag if there are too many lasers on screen. You can use this to slow everything down and make it easier to dodge and aim.")
+    GraphicsWindow.DrawText(100, 570, "         During this lag, Johnny might jump to a different spot before moving if you spam the buttons. The laser collision might not register at first, but later you or the alien cats might suddenly loose lots of health.")
+    GraphicsWindow.DrawText(100, 590, "         So wait for all the lasers to dissappear so that the game can resume at normal speed with no glitches")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontBold = "True"  
+    continueButton = Controls.AddButton("Continue", 1100, 550)
+    Controls.ButtonClicked = Continue5
+    While (z6 = "True") 
+        If (z4  = 1) Then
+            z6 = "False" 
+            gameplay = 4
+            loc = "IM"
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+            Shapes.Move(JohnnySprite0, 0, 0)
+            InvasionGameplay() 
+        EndIf
+    EndWhile  
+EndSub
+
+Sub Continue5
+    z4 = 1
+EndSub
+
+Sub InvasionEpilogue2
+    gameplay = 0
+    z6 = "True"
+    z4 = 0
+    z8 = 0
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Game Over")
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    GraphicsWindow.DrawText(100, 300, "Score: " + score)
+    continueGame = Controls.AddButton("Continue game", 100, 375)
+    leaderboardButton = Controls.AddButton("Check Leaderboard 👑", 100, 425)
+    Controls.ButtonClicked = Continue6
+    While (z6 = "True") 
+        If (z4  = 1) Then
+            z6 = "False"
+            leaderBackBool = "Title" 
+            gameplay = 1
+            loc = "AB"
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+            Shapes.Move(JohnnySprite0, 320, -60)
+            GeneralGamePlay()
+        ElseIf (z4 = 2) Then
+            z6 = "False" 
+            leaderBackBool = "Minigame"  'I am reusing the same leaderboard subroutine. This bool will tell the leader board where to go once the player presses the back button: Home page or game.  
+            CreateLeaderboard1() 
+            z12 = "True" 
+            While (z12 = "True") 
+                If (z8 = 1) Then 
+                    z12 = "False"
+                    InvasionEpilogue2()
+                EndIf
+            EndWhile    
+        EndIf
+    EndWhile   
+EndSub
+
+Sub Continue6
+    If (Controls.LastClickedButton = continueGame) Then 
+        z4 = 1
+    ElseIf (Controls.LastClickedButton = leaderboardButton) Then 
+        z4 = 2
+    EndIf  
+EndSub
+
+Sub IntroMaze2
+    z6 = "True"
+    z4 = 0
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Monster Maze Escape")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.DrawText(600, 180, "Minigame")
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    GraphicsWindow.DrawText(100, 250, "Survive as long as you can.")
+    GraphicsWindow.DrawText(100, 300, "Collect Orbs to get extra points.")
+    GraphicsWindow.DrawText(100, 400, "Monster Parents move at double the normal speed.")
+    GraphicsWindow.DrawText(100, 450, "Use the <arrow keys> or <WASD> to move; and hold <Shift> to gain a boost.")
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.FontBold = "True"  
+    continueButton = Controls.AddButton("Continue", 1100, 550)
+    Controls.ButtonClicked = Continue9
+    While (z6 = "True") 
+        If (z4  = 1) Then
+            z6 = "False" 
+            gameplay = 5
+            loc = "MM"
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15) 
+            Shapes.Move(JohnnySprite0, 400, 125)
+            MonsterDadSprite0 = Shapes.AddImage(MonsterDadSprite1) 
+            Shapes.Zoom(MonsterDadSprite0, 0.35, 0.35)
+            Shapes.Move(MonsterDadSprite0, -30, 250)
+            MonsterMomSprite0 = Shapes.AddImage(MonsterMomSprite1) 
+            Shapes.Zoom(MonsterMomSprite0, 0.35, 0.35)
+            Shapes.Move(MonsterMomSprite0, 900, 84)
+            GraphicsWindow.FontSize = 100
+            GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(64, 36, 180) 
+            GraphicsWindow.FontBold = "True" 
+            startingTimer = Shapes.AddText("Starting in...") 
+            Shapes.Move(startingTimer, 400, 250) 
+            For a = 3 To 0 Step -1 
+                Program.Delay(1000) 
+                For b = 100 To 0 Step -10 
+                    Shapes.SetOpacity(startingTimer, b) 
+                    Program.Delay(50)
+                EndFor  
+                If (a = 0) Then   
+                    Shapes.Move(startingTimer, 570, 270)  
+                    Shapes.SetText(startingTimer, "Go")   
+                Else
+                    Shapes.Move(startingTimer, 600, 280)  
+                    Shapes.SetText(startingTimer, a) 
+                EndIf
+                For b = 0 To 100 Step 10 
+                    Shapes.SetOpacity(startingTimer, b) 
+                    Program.Delay(50)
+                EndFor   
+            EndFor
+            Shapes.Remove(startingTimer)  
+            gameplay = 5
+            MazeGamePlay()  
+        EndIf
+    EndWhile  
+EndSub
+
+Sub Continue9
+    z4 = 1
+EndSub
+
+Sub MazeEpilogue2
+    gameplay = 0
+    z6 = "True"
+    z4 = 0
+    z8 = 0
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(170, 170, 170)
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 80
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.FontItalic = "True"
+    GraphicsWindow.DrawText(300, 80, "Game Over")
+    GraphicsWindow.FontItalic = "False"
+    GraphicsWindow.FontBold = "False"
+    GraphicsWindow.FontSize = 25
+    GraphicsWindow.DrawText(100, 300, "Score: " + score)
+    continueGame = Controls.AddButton("Continue game", 100, 375)
+    leaderboardButton = Controls.AddButton("Check Leaderboard 👑", 100, 425)
+    Controls.ButtonClicked = Continue8
+    While (z6 = "True") 
+        If (z4  = 1) Then
+            z6 = "False"
+            leaderBackBool = "Title" 
+            gameplay = 1
+            loc = "LR"
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, zoom, zoom) 
+            Shapes.Move(JohnnySprite0, 660, -115)
+            GeneralGamePlay()
+        ElseIf (z4 = 2) Then
+            z6 = "False" 
+            leaderBackBool = "Minigame"  'I am reusing the same leaderboard subroutine. This bool will tell the leader board where to go once the player presses the back button: Home page or game.  
+            CreateLeaderboard3() 
+            z12 = "True" 
+            While (z12 = "True") 
+                If (z8 = 1) Then 
+                    z12 = "False"
+                    MazeEpilogue2()
+                EndIf
+            EndWhile    
+        EndIf
+    EndWhile   
+EndSub
+
+Sub Continue8
+    If (Controls.LastClickedButton = continueGame) Then 
+        z4 = 1
+    ElseIf (Controls.LastClickedButton = leaderboardButton) Then 
+        z4 = 2
+    EndIf  
+EndSub
+  
+Sub EpilogueBaconGun
+    x5 = Shapes.GetLeft(JohnnySprite0) 
+    y5 = Shapes.GetTop(JohnnySprite0) 
+    GetSpriteCoordinants()
+    Shapes.Remove(JohnnySprite0) 
+    Shapes.Remove(baconGun) 
+    Shapes.Remove(tip11) 
+    GraphicsWindow.PenWidth = 10
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    baconGun = Shapes.AddImage(baconGunImage)
+    Shapes.Zoom(baconGun, 1.5, 1.5)
+    Shapes.Move(baconGun, 20, 570)
+    Shapes.HideShape(baconGun) 
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.BrushColor = "Yellow"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.DrawText(80, 610, "Johnny: ”Hmmm... what if I...”")
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    z4 = 0
+    z6 = "True"
+    Controls.ButtonClicked = NextSentence5
+    While z6 = "True"
+        If (z4 = 4) Then
+            z6 = "False" 
+            loc = "HL" 
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R) 
+            Shapes.Zoom(JohnnySprite0, 0.17, 0.17) 
+            Shapes.Move(JohnnySprite0, x1, y1)
+            gameplay = 1
+            GeneralGamePlay()
+        EndIf
+    EndWhile
+EndSub
+
+Sub NextSentence5
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        Shapes.HideShape(JohnnySprite0) 
+        Shapes.ShowShape(baconGun)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Magenta"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(130, 610, "Bacon Gun: ”<ZAP> <ZAP> <BOOOM>”")
+    ElseIf (z4 = 2) Then
+        Shapes.HideShape(baconGun) 
+        Shapes.ShowShape(JohnnySprite0)
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”The meatloaf tastes perfect.”")
+    ElseIf (z4 = 3) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Ultimate Meatloaf Quest COMPLETED”")
+    EndIf
+EndSub  
+
+Sub EpilogueAnimalMeatloaf
+    x5 = Shapes.GetLeft(JohnnySprite0) 
+    y5 = Shapes.GetTop(JohnnySprite0) 
+    GetSpriteCoordinants()
+    Shapes.Remove(JohnnySprite0) 
+    Shapes.Remove(meatloaf2) 
+    Shapes.Remove(tip10) 
+    GraphicsWindow.PenWidth = 10
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.BrushColor = "Yellow"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.DrawText(80, 610, "Johnny: ”NOOOOOOOOOOOO!.”")
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    z4 = 0
+    z6 = "True"
+    Controls.ButtonClicked = NextSentence6
+    While z6 = "True"
+        If (z4 = 4) Then
+            z6 = "False" 
+            loc = "HL" 
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R) 
+            Shapes.Zoom(JohnnySprite0, 0.17, 0.17) 
+            Shapes.Move(JohnnySprite0, x1, y1)
+            gameplay = 1
+            GeneralGamePlay()
+        EndIf
+    EndWhile
+EndSub
+
+Sub NextSentence6
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Ultimate Meatloaf Quest FAILED!”")
+    ElseIf (z4 = 2) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”This meatloaf tastes like dog food.”")
+    ElseIf (z4 = 3) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Maybe Dukey will like it.”")
+    EndIf
+EndSub 
+
+Sub EpilogueMonsterMeatloaf
+    x5 = Shapes.GetLeft(JohnnySprite0) 
+    y5 = Shapes.GetTop(JohnnySprite0) 
+    GetSpriteCoordinants()
+    Shapes.Remove(JohnnySprite0) 
+    Shapes.Remove(meatloaf1) 
+    Controls.Remove(tip9) 
+    GraphicsWindow.PenWidth = 10
+    JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+    Shapes.Zoom(JohnnySprite0, 0.2, 0.2)
+    Shapes.Move(JohnnySprite0, -200, 150)
+    GraphicsWindow.BrushColor = "Brown"
+    GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+    GraphicsWindow.BrushColor = "Yellow"
+    GraphicsWindow.FontSize = "20"
+    GraphicsWindow.FontBold = "True"
+    GraphicsWindow.DrawText(80, 610, "Johnny: ”NOOOOOOOOOOOO!.”")
+    GraphicsWindow.FontSize = "10"
+    GraphicsWindow.BrushColor = "Black"
+    NextButton1 = Controls.AddButton("Next", 1290, 620)
+    z4 = 0
+    z6 = "True"
+    Controls.ButtonClicked = NextSentence7
+    While z6 = "True"
+        If (z4 = 3) Then
+            z6 = "False" 
+            loc = "HL" 
+            AreaCreate()
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R) 
+            Shapes.Zoom(JohnnySprite0, 0.17, 0.17) 
+            Shapes.Move(JohnnySprite0, x1, y1)
+            gameplay = 1
+            GeneralGamePlay()
+        EndIf
+    EndWhile
+EndSub
+
+Sub NextSentence7
+    z4 = z4 + 1
+    If (z4 = 1) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”Ultimate Meatloaf Quest FAILED!”")
+    ElseIf (z4 = 2) Then
+        GraphicsWindow.BrushColor = "Brown"
+        GraphicsWindow.FillRectangle(0, 590, 1400, 100)
+        GraphicsWindow.BrushColor = "Yellow"
+        GraphicsWindow.FontSize = "20"
+        GraphicsWindow.DrawText(80, 610, "Johnny: ”This meatloaf tastes like trash.”")
+    EndIf
+EndSub  
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''          T H E   R E A L   G A M E           ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+'''''''''' Creating Frames and moving Sprites ''''''''''
+
+'Normal   (Except for GeneralGamePlay, all the normal subroutines are reused for Alien Cats Invasion and Monster Maze Escape) 
+
+Sub GeneralGamePlay
+    Initialize()
+    GraphicsWindow.KeyUp = OnKeyUp
+    GraphicsWindow.KeyDown = OnKeyDown
+    While (gameplay = 1)
+        If (escape = "False") Then 
+            start = Clock.ElapsedMilliseconds   
+            UpdateGamePlay1() 
+            UpdateFrame()
+            delay = 20 - (Clock.ElapsedMilliseconds - start)
+            If (delay > 0) Then
+                Program.Delay(delay)
+            EndIf
+        ElseIf (escape = "True") Then  'Originally this was a key up event. When the esc Key is pressed, the game should stop and go back to the home page. But I was facing the same glitch that happened when the subroutine that started the game was in a button click event. So I put it in a while loop over here instead. The esc Key now changes a bool called escape.
+            gameplay = 0
+            GraphicsWindow.Clear()
+            exitBool = "True"
+            SetUp0()
+        EndIf    
+    EndWhile
+EndSub
+  
+Sub Initialize
+    laserCreate = "False"
+    keyLeft = "False"
+    keyRight = "False"
+    keyUp = "False"
+    keyDown = "False"
+    escape = "False" 
+    BoostKey = "False"
+    jSpriteRunning = "False"
+    movingToggle = "False"
+    jSpriteDirection = "Right" 
+    movingDirection = "Right" 
+    introType = "False" 
+    Epilogues = "False" 
+    maze = "False" 
+    If (gameplay = 2) or (gameplay = 4) Then
+        JohnnyHealth = 500
+        minigame = "Invasion"
+        IveRunOutOfVariableNamesA1 = Clock.ElapsedMilliseconds
+        laserNumb = 0
+        GraphicsWindow.PenWidth = 2
+        xE = 50
+        enemyNumb = 5
+        For i = 1 To enemyNumb
+            xE = xE + 50
+            Enemy[i] = Shapes.AddImage(AlienCatSprite)
+            Shapes.Zoom(Enemy[i], 0.20, 0.20)
+            EnemyPosX[i] = xE
+            EnemyPosY[i] = 100
+            enemyVelX[i] = Math.GetRandomNumber(6) - 3
+            enemyVelY[i] = Math.GetRandomNumber(6) - 3 
+            enemyDead[i] = "False"
+            enemyHealth[i] = 100
+            GraphicsWindow.BrushColor = "Black"
+            enemyHealthBar[i] = Controls.AddButton(enemyHealth[i], enemyPosX[i]+170, enemyPosY[i]+160)
+            For f = 1 To 3
+                EnemyLaser[i][f] = "Empty"
+            EndFor
+        EndFor
+        For i = 1 To 150
+            timeOld3[i] = Clock.ElapsedMilliseconds
+        EndFor
+        For i = 1 To 20
+            JohnnyLazer[i] = "Empty"
+            laserPosX[i] = ""
+            laserPosY[i] = ""
+            laserVelX[i] = ""
+            laserVelY[i] = ""
+        EndFor
+    EndIf
+    If (gameplay = 3) Or (gameplay = 5) Then 'It would have been too many lines if the coordinants were part of the code. So the coordinants are on a text document, and then get loaded into the code.
+        minigame = "Maze" 
+        keysCollected = 0
+        k = 0
+        For i = 1 To 100 Step 4
+            k = k + 1
+            MDx2[k] = File.ReadLine(MonsterMazeCoordinants, i) 
+            MDy2[k] = File.ReadLine(MonsterMazeCoordinants, i+1) 
+            MDx0[k] = File.ReadLine(MonsterMazeCoordinants, i+2) 
+            MDy0[k] = File.ReadLine(MonsterMazeCoordinants, i+3)  
+        EndFor
+        k = 0
+        For i = 101 To 196 Step 4
+            k = k + 1
+            MMx2[k] = File.ReadLine(MonsterMazeCoordinants, i) 
+            MMy2[k] = File.ReadLine(MonsterMazeCoordinants, i+1) 
+            MMx0[k] = File.ReadLine(MonsterMazeCoordinants, i+2) 
+            MMy0[k] = File.ReadLine(MonsterMazeCoordinants, i+3)  
+        EndFor
+        k = 0
+        For i = 197 To 296 Step 4
+            k = k + 1
+            x6["start"][k] = File.ReadLine(MonsterMazeCoordinants, i) 
+            x6["end"][k] = File.ReadLine(MonsterMazeCoordinants, i+1) 
+            y6["start"][k] = File.ReadLine(MonsterMazeCoordinants, i+2) 
+            y6["end"][k] = File.ReadLine(MonsterMazeCoordinants, i+3)  
+        EndFor
+        k = 0
+        For i = 297 To 392 Step 4
+            k = k + 1
+            x7["start"][k] = File.ReadLine(MonsterMazeCoordinants, i) 
+            x7["end"][k] = File.ReadLine(MonsterMazeCoordinants, i+1) 
+            y7["start"][k] = File.ReadLine(MonsterMazeCoordinants, i+2) 
+            y7["end"][k] = File.ReadLine(MonsterMazeCoordinants, i+3)  
+        EndFor
+        k = 0
+        For i = 413 To 452 Step 4
+            k = k + 1
+            x8[k] = File.ReadLine(MonsterMazeCoordinants, i) 
+            x9[k] = File.ReadLine(MonsterMazeCoordinants, i+1) 
+            y8[k] = File.ReadLine(MonsterMazeCoordinants, i+2) 
+            y9[k] = File.ReadLine(MonsterMazeCoordinants, i+3)  
+        EndFor
+        MDroute = 1  
+        MMroute = 1  
+        gameOver = "False" 
+        IveRunOutOfVariableNamesB1 = Clock.ElapsedMilliseconds
+        IveRunOutOfVariableNamesC1 = Clock.ElapsedMilliseconds
+        orbsCollected = 0
+        mazeScore1 = 0
+        penalty = 0
+      EndIf
+EndSub
+
+Sub UpdateGamePlay1
+    x4 = Shapes.GetLeft(JohnnySprite0)
+    y4 = Shapes.GetTop(JohnnySprite0)
+    If (BoostKey = "True") Then   'If Shift Key is pressed, then move 5 pixels isntead of 3
+        Boost = 2
+    ElseIf (BoostKey = "False") Then 
+        Boost = 0
+    EndIf  
+    If (keyLeft = "True") And (keyRight = "False") Then
+        movingDirection = "Left" 
+        x4 = x4 - 3 - Boost
+    ElseIf (keyRight = "True") And (keyLeft = "False") Then
+        movingDirection = "Right" 
+        x4 = x4 + 3 + Boost
+    EndIf  
+    If (keyUp = "True") And (keyDown = "False") Then
+        y4 = y4 - 3 - Boost
+    ElseIf (keyDown = "True") And (keyUp = "False") Then
+        y4 = y4 + 3 + Boost
+    EndIf  
+    If (keyLeft = "True") Or (keyRight = "True") Or (keyDown = "True") Or (keyUp = "True") Then 
+        movingToggle = "True"
+    ElseIf (keyLeft = "False") And (keyRight = "False") And (keyDown = "False") And (keyUp = "False") Then 
+        movingToggle = "False"
+    EndIf    
+    z5 = "1"  
+    SwitchSprite()
+    AreaCheck() 'This is what originally happened (when I had only 1 sprite). If z5 = 1 (which is almost always), then move Johnny. If a new area was just created then, z5 = 3. So that will tell the computer that you need to re create Johnny's sprite. If the player is out of bounds (at the edge of the map or in unplayble territory) then z5 = 2. In this case, nothing will happen because Johnny should not move. So z5 decides is Johnny's sprite should move or not. And its value is decided in AreaCheck. 
+    'This originally worked, but when I switched to 4 sprites, Johnny would shoot to a different side of the map whenever z5 = 2. The code below fixed that bug. I do not know why or how, I just used trial and error and this worked. 
+    If (z5 = 2) Then 'If z5 = 2, then undo any coordinant changes. So Johnny does not move. 
+        If (gameplay = 5) or (gameplay = 3) Then 'This is to prevent a glitch where you get stuck in walls while playing the maze minigame. Now you slowly move through the wall instead.
+            Boost = Boost + 0.1
+        EndIf
+        If (keyDown = "True")And (keyUp = "False") Then 
+            y4 = y4 - 3 - Boost
+        ElseIf (keyUp = "True") And (keyDown = "False") Then 
+            y4 = y4 + 3 + Boost
+        EndIf
+        If (keyRight = "True") And (keyLeft = "False") Then 
+            x4 = x4 - 3 - Boost
+        ElseIf (keyLeft = "True") And (keyRight = "False") Then 
+            x4 = x4 + 3 + Boost
+        EndIf
+        z5 = 1  
+    EndIf    
+    'Other miscellaneous events. Most of these are just extra variables and toggles that I used to fix glitches because I do not know why the glitch is happening. One of these variables is even called GlitchType because I was too tired to think of a new variable name
+    If (baconGunCollected = "True")  And (animalMeatloaf = "True") And (monsterMeatloaf = "True") And (AB = 6) And (finalMessage = "False") Then 
+        If (MB = 3) Or (MB = 4) Then 
+            AB = 0 
+            MB = 0 
+            GraphicsWindow.ShowMessage("You have completed the story. You can now interact with the collectibles in the Home Lab to find out the ending.", "Story Completed") 
+            GraphicsWindow.ShowMessage("Go back to the alternate Porkbellies to play an infinite version of the minigames and put your name on the leaderboard.", "Replaying Minigames") 
+            finalMessage = "True"
+            SaveCheckpoint()
+            AreaCreate()
+        EndIf
+    EndIf
+    If (replayInvasionBool = "True") Then
+        GraphicsWindow.Title = "Saving. Please Wait" 
+        SaveCheckpoint() 
+        gameplay = 0
+        Shapes.Remove(PortalB)
+        Controls.Remove(tip5) 
+        replayInvasionBool = "False" 
+        IntroInvasion3()
+    EndIf
+    If (replayMazeBool = "True") Then
+        GraphicsWindow.Title = "Saving. Please Wait" 
+        SaveCheckpoint() 
+        gameplay = 0
+        replayMazeBool = "False" 
+        IntroMaze2()
+    EndIf  
+    If (maze = "True") Then 
+        gameplay = 0
+        Controls.Remove(tip8) 
+        Controls.Remove(tip18) 
+        IntroMaze()
+    EndIf
+    If (Epilogues = "True") Then 
+        gameplay = 0
+        If (WhichInteraction1 = "Animal Meatloaf Interact") Then 
+            EpilogueAnimalMeatloaf() 
+        ElseIf (WhichInteraction1 = "Monster Meatloaf Interact") Then
+            EpilogueMonsterMeatloaf() 
+        ElseIf (WhichInteraction1 = "Bacon Gun Interact") Then 
+            EpilogueBaconGun() 
+        EndIf  
+        Epilogues = "False"   
+    EndIf
+    If (GlitchType = "ABK") Then 
+        loc = "AK" 
+        AreaCreate()
+        z5 = 3
+        x0 = -23
+        y0 = -183.5
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "MBK") Then 
+        z5 = 3
+        loc = "MK" 
+        AreaCreate()
+        x0 = -23
+        y0 = -183.5
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "AKB") Then 
+        loc = "AB" 
+        x0 = 940
+        y0 = -100
+        z5 = 3
+        GlitchType = "Fixed" 
+        AreaCreate()
+    ElseIf (GlitchType = "MKB") Then 
+        loc = "MB" 
+        AreaCreate()
+        x0 = 1000
+        y0 = -78
+        z5 = 3
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "AKL") Then         
+        loc = "AL" 
+        AreaCreate()
+        x0 = 380
+        y0 = 100
+        z5 = 3
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "ALK") Then         
+        loc = "AK" 
+        AreaCreate()
+        x0 = 660
+        y0 = 70
+        z5 = 3
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "MLK") Then         
+        loc = "MK" 
+        AreaCreate()
+        x0 = 660
+        y0 = 70
+        z5 = 3
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "MKL") Then         
+        loc = "LR" 
+        AreaCreate()
+        x0 = -100
+        y0 = 55
+        z5 = 3
+        GlitchType = "Fixed" 
+    ElseIf (GlitchType = "MLL") Then         
+        loc = "LR" 
+        AreaCreate()
+        x0 = 640
+        y0 = -260
+        z5 = 3
+        GlitchType = "Fixed" 
+    EndIf  
+    If (reload = "True") Then 
+        gameplay = 0
+        GraphicsWindow.Clear()
+        LoadCheckpoint()
+        StartGame()
+    EndIf
+EndSub 
+
+Sub SwitchSprite
+    'jSprite_______ is what the Sprite currently looks like   ;      moving______ is what the sprite needs to look like.   
+    'I originally only had JohnnySprite1R, so everything in AreaCheck was coded to its coordinants. Then when I decided to have 4 different sprites, I could not use the same coordinants for AreaCheck 
+    'So x4 and y4 are the Sprite's coordinants (or the coordinants transformed from the old sprite to the new sprite).  And, x0 and y0 are where on the map the sprite is (based on JohnnySprite1R).
+    If (movingToggle = "False") And (jSpriteRunning = "False") And (movingDirection = "Right") And (jSpriteDirection = "Left") Then 'Change Standing Left to Standing Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R) 
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        x4 = x4 + 180
+        y4 = y4 + 140 
+        jSpriteDirection = "Right" 
+    ElseIf (movingToggle = "False") And (jSpriteRunning = "False") And (movingDirection = "Left") And (jSpriteDirection = "Right") Then 'Change Standing Right to Standing Left
+        Shapes.Remove(JohnnySprite0) 
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1L)
+        Shapes.Zoom(JohnnySprite0, zoom + 0.08, zoom + 0.08) 
+        x4 = x4 - 180
+        y4 = y4 - 140
+        jSpriteDirection = "Left" 
+    ElseIf (movingToggle = "False") And (jSpriteRunning = "True") And (movingDirection = "Right") And (jSpriteDirection = "Right") Then 'Change Running Right to Standing Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        x4 = x4 + 180
+        y4 = y4 + 190
+        jSpriteRunning = "False" 
+    ElseIf (movingToggle = "False") And (jSpriteRunning = "True") And (movingDirection = "Right") And (jSpriteDirection = "Left") Then 'Change Running Left to Standing Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        x4 = x4 + 300
+        y4 = y4 + 400
+        jSpriteRunning = "False" 
+        jSpriteDirection = "Right" 
+    ElseIf (movingToggle = "False") And (jSpriteRunning = "True") And (movingDirection = "Left") And (jSpriteDirection = "Right") Then 'Change Running Right to Standing Left
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1L) 
+        Shapes.Zoom(JohnnySprite0, zoom + 0.08, zoom + 0.08)
+        y4 = y4 + 50
+        jSpriteRunning = "False" 
+        jSpriteDirection = "Left" 
+    ElseIf (movingToggle = "False") And (jSpriteRunning = "True") And (movingDirection = "Left") And (jSpriteDirection = "Left") Then 'Change Running Left to Standing Left
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1L)
+        Shapes.Zoom(JohnnySprite0, zoom + 0.08, zoom + 0.08) 
+        x4 = x4 + 120
+        y4 = y4 + 260
+        jSpriteRunning = "False" 
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "False") And (movingDirection = "Right") And (jSpriteDirection =  "Right") Then 'Change Standing Right to Running Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2R) 
+        Shapes.Zoom(JohnnySprite0, zoom + 0.07, zoom + 0.10)
+        x4 = x4 - 180
+        y4 = y4 - 190
+        jSpriteRunning = "True"
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "False") And (movingDirection = "Right") And (jSpriteDirection = "Left") Then 'Change Standing Left to Running Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2R) 
+        Shapes.Zoom(JohnnySprite0, zoom + 0.07, zoom + 0.10)
+        y4 = y4 - 50
+        jSpriteRunning = "True"
+        jSpriteDirection = "Right" 
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "False") And (movingDirection = "Left") And (jSpriteDirection = "Right") Then 'Change Standing Right to Running Left
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2L)
+        Shapes.Zoom(JohnnySprite0, zoom + 0.01, zoom + 0.03) 
+        x4 = x4 - 300
+        y4 = y4 - 400
+        jSpriteRunning = "True"
+        jSpriteDirection = "Left" 
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "False") And (movingDirection = "Left") And (jSpriteDirection = "Left") Then 'Change Standing Left to Running Left
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2L) 
+        Shapes.Zoom(JohnnySprite0, zoom + 0.01, zoom + 0.03) 
+        x4 = x4 - 120
+        y4 = y4 - 260
+        jSpriteRunning = "True"
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "True") And (movingDirection = "Right") And (jSpriteDirection = "Left") Then 'Change Running Left to Running Right
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2R)
+        Shapes.Zoom(JohnnySprite0, zoom + 0.07, zoom + 0.10)  
+        x4 = x4 + 120
+        y4 = y4 + 210
+        jSpriteDirection = "Right"
+    ElseIf (movingToggle = "True") And (jSpriteRunning = "True") And (movingDirection = "Left") And (jSpriteDirection = "Right") Then 'Change Running Right to Running Left
+        Shapes.Remove(JohnnySprite0)
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite2L)
+        Shapes.Zoom(JohnnySprite0, zoom + 0.01, zoom + 0.03) 
+        x4 = x4 - 120
+        y4 = y4 - 210
+        jSpriteDirection = "Left" 
+    EndIf   
+    If (jSpriteRunning = "False") And (jSpriteDirection = "Right") Then 'Standing Right
+        x0 = x4
+        y0 = y4
+    ElseIf (jSpriteRunning = "False") And (jSpriteDirection = "Left") Then 'Standing Left
+        x0 = x4 + 180
+        y0 = y4 + 140 
+    ElseIf (jSpriteRunning = "True") And (jSpriteDirection = "Right") Then 'Running Right
+        x0 = x4 + 180
+        y0 = y4 + 190
+    ElseIf (jSpriteRunning = "True") And (jSpriteDirection = "Left") Then 'Running Left
+        x0 = x4 + 300
+        y0 = y4 + 400
+    EndIf  
+EndSub
+
+Sub UpdateFrame
+    If (z5 = 3) Then
+        JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+        Shapes.Zoom(JohnnySprite0, zoom, zoom)
+        Shapes.Move(JohnnySprite0, x0, y0) 
+        jSpriteRunning = "False"
+        jSpriteDirection = "Right" 
+    EndIf
+    If (z5 = 1) Then  
+        Shapes.Move(JohnnySprite0, x4, y4)
+    EndIf
+    If (gameplay = 2) or (gameplay = 4) Then'
+        For i = 1 To 20
+            Shapes.Move(JohnnyLazer[i], laserPosX[i], laserPosY[i])
+        EndFor
+        For i = 1 To enemyNumb
+            If (Enemy[i] <> "Empty") Then
+                Shapes.Move(Enemy[i], EnemyPosX[i], EnemyPosY[i]) 
+                Controls.Move(enemyHealthBar[i], enemyPosX[i] + 170, enemyPosY[i] + 160)
+                Controls.SetButtonCaption(enemyHealthBar[i], enemyHealth[i])
+                For f = 1 To 3
+                    Shapes.Move(EnemyLaser[i][f], EnemyLaserPosX[i][f], EnemyLaserPosY[i][f])
+                EndFor
+            EndIf    
+        EndFor  
+    EndIf
+    If (gameplay = 3) Or (gameplay = 5) Then   
+        Shapes.Move(MonsterDadSprite0, MDx3, MDy3) 
+        Shapes.Move(MonsterMomSprite0, MMx3, MMy3)
+    EndIf
+    saveTimeNew2 = Clock.ElapsedMilliseconds 'When a checkpoint is saved, the Graphics Window title will say Checkpoint Saved. 
+    saveTimeDifference2 = saveTimeNew2 - saveTimeOld 'This will check if 3 seconds have passed. Then the title will go back to the game's name. 
+    If (saveTimeDifference2 >= 3000) Then
+        If (gameplay = 1) Then  
+            If (loc = "HL") Then
+                GraphicsWindow.Title = "Home Lab"
+            ElseIf (loc = "AB") Then
+                GraphicsWindow.Title = "Animal Backyard"
+            ElseIf (loc = "MB") Then
+                GraphicsWindow.Title = "Monster Backyard"
+            ElseIf (loc = "AK") Then
+                GraphicsWindow.Title = "Animal Kitchen"
+            ElseIf (loc = "MK") Then
+                GraphicsWindow.Title = "Monster Kitchen"
+            ElseIf (loc = "AL") Then
+                GraphicsWindow.Title = "Animal Lab"
+            ElseIf (loc = "ML") Then
+                GraphicsWindow.Title = "Monster Lab"
+            ElseIf (loc = "LR") Then
+                GraphicsWindow.Title = "Monster Living Room"
+            EndIf
+        ElseIf (gameplay = 2) or (gameplay = 4) Then
+            GraphicsWindow.Title = "Alien Cat Invasion"
+        ElseIf (gameplay = 3) or (gameplay = 5) Then
+            GraphicsWindow.Title = "Monster Parents Maze Escape" 
+        EndIf
+    Else 
+        GraphicsWindow.Title = "Checkpoint Saved" 'For some reason, while testing I could not see this, so I added this code to resay it.       
+    EndIf
+EndSub
+
+'Alien Cat Invasion
+
+Sub InvasionGameplay
+    Initialize()
+    GraphicsWindow.KeyUp = OnKeyUp
+    GraphicsWindow.KeyDown = OnKeyDown
+    GraphicsWindow.MouseDown = OnMouseDown
+    GraphicsWindow.MouseUp = OnMouseUp
+    While (gameplay = 2) Or (gameplay = 4) 
+        start = Clock.ElapsedMilliseconds   
+        UpdateGamePlay1() 
+        UpdateGamePlay2()
+        CollisionCheck1()
+        Recreate1()
+        UpdateFrame()
+        delay = 20 - (Clock.ElapsedMilliseconds - start)
+        If (delay > 0) Then
+            Program.Delay(delay)
+        EndIf
+    EndWhile
+EndSub
+  
+Sub UpdateGameplay2
+    If (gameplay = 2) Or (gameplay = 4) Then
+        If (laserCreate = "True") Then
+            ShootLaser()
+        EndIf
+        For i = 1 To 20
+            laserPosX[i] = Shapes.GetLeft(JohnnyLazer[i]) + laserVelX[i]
+            laserPosY[i] = Shapes.GetTop(JohnnyLazer[i]) + laserVelY[i]
+            If (laserPosX[i] < 0) or (laserPosX[i] > 1200) or (laserPosY[i] < 0) Or (laserPosY[i] > 600) Then
+                Shapes.Remove(JohnnyLazer[i])
+                JohnnyLazer[i] = "Empty"
+                laserPosX[f] = ""
+                laserPosY[f] = ""
+                laserVelX[f] = ""
+                laserVelY[f] = ""
+            EndIf
+        EndFor
+        For i = 1 To enemyNumb
+            If (Enemy[i] <> "Empty") Then
+                enemyPosX[i] = enemyPosX[i] + enemyVelX[i]
+                enemyPosY[i] = enemyPosY[i] + enemyVelY[i] 
+                If (enemyPosX[i] < -200) Then
+                    enemyVelX[i] = -enemyVelX[i]
+                    enemyPosX[i] = -200
+                ElseIf (enemyPosX[i] > 1000) Then
+                    enemyVelX[i] = -enemyVelX[i]
+                    enemyPosX[i] = 1000
+                EndIf
+                If (enemyPosY[i] < -122) Then
+                    enemyVelY[i] = -enemyVelY[i]
+                    enemyPosY[i] = -122
+                ElseIf (enemyPosY[i] > 420) Then
+                    enemyVelY[i] = -enemyVelY[i]
+                    enemyPosY[i] = 420
+                EndIf
+                For f = 1 To 3
+                    timeNew3 = Clock.ElapsedMilliseconds
+                    timeDifference3 = timeNew3 - timeOld3[i]
+                    If (timeDifference3 > 2000) And (EnemyLaser[i][f] = "Empty") Then
+                         EnemyLaserShoot()
+                         timeOld3[i] = Clock.ElapsedMilliseconds
+                    EndIf
+                    EnemyLaserPosX[i][f] = EnemyLaserPosX[i][f] + EnemyLaserVelX[i][f]
+                    EnemyLaserPosY[i][f] = EnemyLaserPosY[i][f] + EnemyLaserVelY[i][f]
+                    If (EnemyLaserPosX[i][f] < 0) or (EnemyLaserPosX[i][f] > 1200) or (EnemyLaserPosY[i][f] < 0) Or (EnemyLaserPosY[i][f] > 600) Then
+                        Shapes.Remove(EnemyLaser[i][f])
+                        EnemyLaser[i][f] = "Empty"
+                        EnemyLaserPosX[i][f] = ""
+                        EnemyLaserPosY[i][f] = ""
+                        EnemyLaserVelX[i][f] = ""
+                        EnemyLaserVelY[i][f] = ""
+                    EndIf
+                EndFor  
+            EndIf    
+        EndFor
+    EndIf
+EndSub  
+
+Sub Recreate1
+    recreate2 = "True" 
+    For i = 1 To enemyNumb
+        If (enemyDead[i] = "False") Then
+            recreate2 = "False"   'This checks if everyone is dead before moving to the next round
+            i = enemyNumb
+        EndIf  
+    EndFor  
+    If (recreate2 = "True") Then
+        enemyNumb = enemyNumb + 5
+        If (gameplay = 2) And (enemyNumb > 15) Then 'If this is the normal invasion and if the number of enemies is greater than 20
+            GraphicsWindow.Clear()                  'Then stop the game
+            InvasionEpilogue()
+        ElseIf (gameplay <> 2) or (enemyNumb <= 15) Then 'The enemy number is 15 or less, or this is the infinite invasion version. 
+            GraphicsWindow.PenWidth = 2
+            xE = 50
+            round2 = round2 + 1
+            loc = "IM"
+            AreaCreate()
+            JohnnyHealth = 500
+            JohnnySprite0 = Shapes.AddImage(JohnnySprite1R)
+            Shapes.Zoom(JohnnySprite0, 0.15, 0.15)
+            Shapes.Move(JohnnySprite0, 400, 150)
+            For i = 1 To enemyNumb
+                xE = xE + 50
+                Enemy[i] = Shapes.AddImage(AlienCatSprite)
+                Shapes.Zoom(Enemy[i], 0.20, 0.20)
+                EnemyPosX[i] = xE
+                EnemyPosY[i] = 100
+                enemyVelX[i] = Math.GetRandomNumber(6) - 3
+                enemyVelY[i] = Math.GetRandomNumber(6) - 3
+                enemyDead[i] = "False"
+                enemyHealth[i] = 100
+                GraphicsWindow.BrushColor = "BlacK"
+                enemyHealthBar[i] = Controls.AddButton(enemyHealth[i], enemyPosX[i]+10, enemyPosY[i]-25)
+                For f = 1 To 3
+                    EnemyLaser[i][f] = "Empty"
+                EndFor
+            EndFor 
+        EndIf
+    EndIf
+EndSub
+
+Sub CollisionCheck1
+    For i = 1 To enemyNumb
+        For f = 1 To 20
+            If (JohnnyLazer[i] <> "Empty") Then
+                sepX = Math.Abs(enemyPosX[i]-laserPosX[f])
+                sepY = Math.Abs(enemyPosY[i]-laserPosY[f])
+                If (sepX >= 160) And (sepX <= 240) And (sepY >= 100) And (sepY <= 180) Then
+                    enemyHealth[i] = enemyHealth[i] - 10
+                    Shapes.Remove(JohnnyLazer[f])
+                    JohnnyLazer[f] = "Empty"
+                    laserPosX[f] = ""
+                    laserPosY[f] = ""
+                    laserVelX[f] = ""
+                    laserVelY[f] = ""
+                 EndIf
+                 If (enemyHealth[i] <= 0) Then
+                     Shapes.Remove(Enemy[i])
+                     Enemy[i] = "Empty"
+                     enemyDead[i] = "True"  
+                     EnemyPosX[i] = ""
+                     EnemyPosY[i] = ""
+                     enemyVelX[i] = ""
+                     enemyVelY[i] = ""
+                     enemyHealth[i] = ""
+                     Controls.HideControl(enemyHealthBar[i])
+                     For g = 1 to 5
+                         Shapes.Remove(EnemyLaser[i][g])
+                         EnemyLaser[i][g] = "Empty"
+                         EnemyLaserPosX[i][g] = ""
+                         EnemyLaserPosY[i][g] = ""
+                         EnemyLaserVelX[i][g] = ""
+                         EnemyLaserVelY[i][g] = ""
+                     EndFor
+                 EndIf
+             EndIf  
+        EndFor
+        sepX = Math.Abs(enemyPosX[i]-x0)
+        sepY = Math.Abs(enemyPosY[i]-y0)
+        If (sepX >= 0) And (sepX <= 25) And (sepY >= 240) And (sepY <= 420) Then
+            timeNew2 = Clock.ElapsedMilliseconds
+            timeDifference2 = timeNew2 - timeOld2
+            If (timeDifference2 >= 500) Then
+                JohnnyHealth = JohnnyHealth - 1
+                GraphicsWindow.BrushColor = "Black"
+                GraphicsWindow.FillRectangle(800, 620, 500, 30)
+                If (JohnnyHealth > 0) Then
+                    If (JohnnyHealth <= 100) Then
+                        GraphicsWindow.BrushColor = "Red" 
+                    ElseIf (JohnnyHealth > 250) Then
+                        GraphicsWindow.BrushColor = "Blue" 
+                    ElseIf (JohnnyHealth <= 250) And (JohnnyHealth > 100) Then
+                        GraphicsWindow.BrushColor = "Yellow" 
+                    EndIf
+                    GraphicsWindow.FillRectangle(800, 620, JohnnyHealth, 30)
+                    timeOld2 = Clock.ElapsedMilliseconds
+                ElseIf (JohnnyHealth <= 0) Then
+                    If (gameplay = 2) Then
+                        gameplay = 0
+                        Restart1()
+                    ElseIf (gameplay = 4) Then
+                        gameplay = 0
+                        HighscoreCheck1()
+                        'LoadingScreen()
+                        InvasionEpilogue2()
+                    EndIf
+                EndIf
+            EndIf
+        EndIf
+        For f = 1 To 5
+            sepX = Math.Abs(x0-EnemyLaserPosX[i][f])
+            sepY = Math.Abs(y0-EnemyLaserPosY[i][f])
+            If (sepX >= 190) And (sepX <= 220) And (sepY >= 340) And (sepY <= 410) Then
+                JohnnyHealth = JohnnyHealth - 3
+                GraphicsWindow.BrushColor = "Black"
+                GraphicsWindow.FillRectangle(800, 620, 500, 30)
+                If (JohnnyHealth > 0) Then
+                    If (JohnnyHealth <= 100) Then
+                        GraphicsWindow.BrushColor = "Red" 
+                    ElseIf (JohnnyHealth > 250) Then
+                        GraphicsWindow.BrushColor = "Blue" 
+                    ElseIf (JohnnyHealth > 100) And (JohnnyHealth <= 250) Then
+                        GraphicsWindow.BrushColor = "Yellow" 
+                    EndIf
+                    GraphicsWindow.FillRectangle(800, 620, JohnnyHealth, 30)
+                ElseIf (JohnnyHealth <= 0) Then
+                    If (gameplay = 2) Then
+                        gameplay = 0
+                        Restart1()
+                    ElseIf (gameplay = 4) Then
+                        gameplay = 0
+                        HighscoreCheck1()
+                        'LoadingScreen()
+                        InvasionEpilogue2()
+                    EndIf
+                EndIf
+                Shapes.Remove(EnemyLaser[i][f])
+                EnemyLaser[i][f] = "Empty"
+                EnemyLaserPosX[i][f] = ""
+                EnemyLaserPosY[i][f] = ""
+                EnemyLaserVelX[i][f] = ""
+                EnemyLaserVelY[i][f] = ""
+             EndIf
+        EndFor
+    EndFor
+EndSub
+
+' Creating and Shooting laser
+
+Sub ShootLaser
+    timeNew1 = Clock.ElapsedMilliseconds
+    timeDifference1 = timeNew1 - timeOld1
+    If (timeDifference1 >= 200) Then  'Creates a 200 milisecond delay between lasers
+        For i = 1 To 20
+            If (JohnnyLazer[i] = "Empty") Then
+                'This will create a triangle
+                x5 = Shapes.GetLeft(JohnnySprite0)
+                y5 = Shapes.GetTop(JohnnySprite0) 
+                GetSpriteCoordinants()  'Just like AreaCheck, this was originally made using Standing Right Sprite. So first, it will convert coordinants
+                x1 = x1 + 200   'Johnny's coordinants / laser's start coordinant
+                y1 = y1 + 350
+                x2 = (Mouse.MouseX - GraphicsWindow.Left) - 35  'Mouse's coordinants / laser's end coordinant
+                y2 = (Mouse.MouseY - GraphicsWindow.Top) - 57
+                x3 = x2    'Another point to make a triangle / used for trignometry below
+                y3 = y1
+                'This will calculate the distance of the opposite and adjacent sides and then the angle by which to rotate the laser
+                If (y2 >= (y1-10)) And (y2 <= (y1 + 150)) Then 'Mouse is nesxt to Johnny
+                    angle = 90
+                ElseIf (x2 > x1) And (y2 > y1) Then 'Mouse is in Quadrant 1
+                    opposite = y3 - y2
+                    adjacent = x3 - x1
+                    angle = Math.GetDegrees(Math.ArcSin(opposite/adjacent))
+                ElseIf (x2 > x1) and (y2 < y1) Then 'Mouse is in Quadrant 2
+                    opposite = y2 - y3
+                    adjacent = x3 - x1
+                    angle = 180 - (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+                ElseIf (x2 < x1) and (y2 < y1) Then 'Mouse is in Quadrant 3
+                    opposite = y2 - y3
+                    adjacent = x1 - x3
+                    angle = 180 + (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+                ElseIf (x2 < x1) and (y2 > y1) Then 'Mouse is in Quadrant 4
+                    opposite = y3 - y2
+                    adjacent = x1 - x3
+                    angle = 360 - (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+                EndIf   
+                JohnnyLazer[i] = Shapes.AddImage(BlueLaserImage)
+                Shapes.Zoom(JohnnyLazer[i], 0.3, 0.5)
+                Shapes.Move(JohnnyLazer[i], x1, y1)
+                laserPosX[i] = x1
+                laserPosY[i] = y1
+                Shapes.Rotate(JohnnyLazer[i], angle)
+                'Get speed 
+                distX = x1 - x2
+                distY = y1 - y2
+                If (distX = 0) Then
+                    laserVelX[i] = 0
+                    laserVelY[i] = -3
+                ElseIf (distY = 0) Then
+                    laserVelX[i] = -3
+                    laserVelY[i] = 0
+                ElseIf (distY < 0) Then
+                    laserVelX[i] = (distX / distY) * 3     'Speed is a ratio. For every 3 pixels in the Y axis, the laser will move (x/y)*3 pixels in the X axis
+                    laserVelY[i] = 3
+                ElseIf (distY > 0) Then
+                    laserVelX[i] = -(distX / distY) * 3
+                    laserVelY[i] = -3
+                EndIf
+                i = 50  
+                timeOld1 = Clock.ElapsedMilliseconds
+                laserNumb = laserNumb + 1
+            EndIf
+        EndFor  
+    EndIf  
+EndSub
+
+Sub EnemyLaserShoot
+    x5 = Shapes.GetLeft(JohnnySprite0)
+    y5 = Shapes.GetTop(JohnnySprite0) 
+    GetSpriteCoordinants()  'Just like AreaCheck, this was originally made using Standing Right Sprite. So first, it will convert coordinants
+    x1 = x1 + 200             'Johnny's coordinants / laser's end coordinant
+    y1 = y1 + 350
+    x2 = EnemyPosX[i] + 200   'The Alien Cat's coordinants / laser's start coordinant
+    y2 = EnemyPosY[i] + 140
+    x3 = x2                   'Another point to make a triangle / used for trignometry below
+    y3 = y1
+    'This will calculate the distance of the opposite and adjacent sides and then the angle by which to rotate the laser
+    If (y2 >= (y1-10)) And (y2 <= (y1 + 150)) Then 'Johnny is next to Cat
+        angle = 90
+    ElseIf (x2 > x1) And (y2 > y1) Then 'Johnny is in Quadrant 1
+        opposite = y3 - y2
+        adjacent = x3 - x1
+        angle = Math.GetDegrees(Math.ArcSin(opposite/adjacent))
+    ElseIf (x2 > x1) and (y2 < y1) Then 'Johnny is in Quadrant 2
+        opposite = y2 - y3
+        adjacent = x3 - x1
+        angle = 180 - (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+    ElseIf (x2 < x1) and (y2 < y1) Then 'Johnny is in Quadrant 3
+        opposite = y2 - y3
+        adjacent = x1 - x3
+        angle = 180 + (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+    ElseIf (x2 < x1) and (y2 > y1) Then 'Johnny is in Quadrant 4
+        opposite = y3 - y2
+        adjacent = x1 - x3
+        angle = 360 - (Math.GetDegrees(Math.ArcSin(opposite/adjacent)))
+    EndIf   
+    EnemyLaser[i][f] = Shapes.AddImage(RedLaserImage)
+    Shapes.Zoom(EnemyLaser[i][f], 0.3, 0.5)
+    Shapes.Rotate(EnemyLaser[i][f], angle)
+    EnemyLaserPosX[i][f] = x2
+    EnemyLaserPosY[i][f] = y2
+    Shapes.Move(EnemyLaser[i][f], EnemyLaserPosX[i][f], EnemyLaserPosY[i][f]) 
+    distX = x2 - x1
+    distY = y1 - y2
+    If (distX = 0) Then
+        EnemyLaserVelX[i][f] = 0
+        EnemyLaserVelY[i][f] = -3
+    ElseIf (distY = 0) Then
+        EnemyLaserVelX[i][f] = -3
+        EnemyLaserVelY[i][f] = 0
+    ElseIf (distY < 0) Then
+        EnemyLaserVelX[i][f] = (distX / distY) * 3  'Speed is a ratio. For every 3 pixels in the Y axis, the laser will move (x/y)*3 pixels in the X axis
+        EnemyLaserVelY[i][f] = -3
+    ElseIf (distY > 0) Then
+        EnemyLaserVelX[i][f] = -(distX / distY) * 3
+        EnemyLaserVelY[i][f] = 3
+    EndIf  
+EndSub
+
+'Monster Maze
+
+Sub MazeGamePlay
+    Initialize()
+    GraphicsWindow.KeyUp = OnKeyUp
+    GraphicsWindow.KeyDown = OnKeyDown
+    While (gameplay = 3) Or (gameplay = 5) 
+            start = Clock.ElapsedMilliseconds   
+            UpdateGamePlay1() 
+            UpdateGamePlay3() 
+            UpdateFrame()
+            CollisionCheck2() 
+            delay = 20 - (Clock.ElapsedMilliseconds - start)
+            If (delay > 0) Then
+                Program.Delay(delay)
+            EndIf    
+    EndWhile
+EndSub
+
+Sub UpdateGameplay3
+    If (gameplay = 3) Then 
+        monsterSpeed = 1
+    ElseIf (gameplay = 5) Then 
+        monsterSpeed = 2
+    EndIf
+    'Move Monster Dad
+    MDx1 = Shapes.GetLeft(MonsterDadSprite0) 
+    MDy1 = Shapes.GetTop(MonsterDadSprite0) 
+    MDx3 = MDx1 + (MDx2[MDroute] * monsterSpeed) 
+    MDy3 = MDy1 + (MDy2[MDroute] * monsterSpeed) 
+    If (MDx3 = MDx0[MDroute]) And (MDy3 = MDy0[MDroute]) Then 
+        MDroute = MDroute + 1
+        If (MDroute = 26) Then 'There are only 25 routes. Restart cycle
+            MDroute = 1
+        EndIf
+    EndIf
+    'Move Monster Mom
+    MMx1 = Shapes.GetLeft(MonsterMomSprite0) 
+    MMy1 = Shapes.GetTop(MonsterMomSprite0)
+    MMx3 = MMx1 + (MMx2[MMroute] * monsterSpeed) 
+    MMy3 = MMy1 + (MMy2[MMroute] * monsterSpeed) 
+    If (MMx3 = MMx0[MMroute]) And (MMy3 = MMy0[MMroute]) Then 
+        MMroute = MMroute + 1
+        If (MMroute = 25) Then 'There are only 24 routes. Restart cycle
+            MMroute = 1
+        EndIf
+    EndIf
+EndSub
+
+Sub CollisionCheck2
+    gameOver = "False" 
+    'First it checks what is the separation distance. Then it checks if the player on the same route, becuase sometimes the separation distance is low, but there is a wall in between.
+    sepX = MDx3 - x0
+    sepY = MDy3 - y0
+    If (sepX >= 120) And (sepX <= 240) And (sepY >= 150) And (sepY <= 300) Then 
+        If (x0 >= x6["start"][MDroute]) And (x0 <= x6["end"][MDroute]) And (y0 >= y6["start"][MDroute]) And (y0 <= y6["end"][MDroute]) Then 
+            gameOver = "True" 
+        EndIf
+    EndIf 
+    sepX = MMx3 - x0
+    sepY = MMy3 - y0
+    If (sepX >= 50) And (sepX <= 180) And (sepY >= 170) And (sepY <= 290) Then 
+        If (x0 >= x7["start"][MMroute]) And (x0 <= x7["end"][MMroute]) And (y0 >= y7["start"][MMroute]) And (y0 <= y7["end"][MMroute]) Then 
+            gameOver = "True" 
+        EndIf
+    EndIf
+    If (gameOver = "True") Then 
+        IveRunOutOfVariableNamesC2 = Clock.ElapsedMilliseconds
+        time = IveRunOutOfVariableNamesC2 - IveRunOutOfVariableNamesC1 
+        If (time >= 3000) Then 'Player might hide and then they can get higher points from only the time. So this creates a penalty if they are not collecting orbs all the time
+            penalty = penalty + (time/1000)
+        EndIf
+        Program.Delay(3000) 
+        If (gameplay = 3) Then
+            Restart1()
+        ElseIf (gameplay = 5) Then 
+            HighscoreCheck2()
+            MazeEpilogue2()
+        EndIf 
+    EndIf
+    If (gameplay = 3) Then 'Check Key Collection
+        For i = 1 To 10
+            If (mazeKey[i] <> "Empty") Then 
+                If (x0 >= x8[i]) And (x0 <= x9[i]) And (y0 >= y8[i]) And (y0 <= y9[i]) Then 
+                    Shapes.Remove(mazeKey[i]) 
+                    mazeKey[i] = "Empty" 
+                    keysCollected = keysCollected + 1
+                EndIf
+            EndIf
+        EndFor
+        If (keysCollected = 10) Then 
+            Shapes.Remove(mazeGate) 
+        EndIf
+    ElseIf (gameplay = 5) Then 'Check Orbs Collection
+        For i = 1 to 400
+            sepX = orbX[i] - x0
+            sepY = orbY[i] - y0
+            If (orbs[i] <> "Empty") Then 
+                If (sepX >= 220) And (sepX <= 240) And (sepY >= 360) And (sepY <= 440) Then 
+                    IveRunOutOfVariableNamesC2 = Clock.ElapsedMilliseconds
+                    time = IveRunOutOfVariableNamesC2 - IveRunOutOfVariableNamesC1 
+                    If (time >= 3000) Then 'Player might hide and then they can get higher points from only the time. So this creates a penalty if they are not collecting orbs all the time
+                        penalty = penalty + (time/1000)
+                    EndIf
+                    Shapes.Remove(orbs[i]) 
+                    orbs[i] = "Empty" 
+                    orbsCollected = orbsCollected + 1
+                    mazeScore1 = mazeScore1 + 10
+                    IveRunOutOfVariableNamesC1 = Clock.ElapsedMilliseconds
+                    Controls.SetButtonCaption(mazeScore2, "Score: "+mazeScore1) 
+                    If (orbsCollected = 200) Then 'Reset
+                        For i = 1 To 200 
+                            GraphicsWindow.BrushColor = GraphicsWindow.GetRandomColor()
+                            orbs[i] = Shapes.AddEllipse(20, 20) 
+                            Shapes.Move(orbs[i], orbX[i], orbY[i])
+                        EndFor
+                    EndIf
+                EndIf
+            EndIf
+        EndFor
+    EndIf    
+EndSub
+
+'''''''''' Getting key, mouse and other miscellaneous infomation ''''''''''
+
+Sub OnKeyDown
+    lastKey = GraphicsWindow.LastKey
+    If (gameplay <> 0) Then 
+        If (lastKey = "Left") Or (lastKey = "A") Then
+            keyLeft = "True"
+            movingDirection = "Left"
+            movingToggle = "True"
+        ElseIf (lastKey = "Right") Or (lastKey = "D") Then
+            keyRight = "True"
+            movingDirection = "Right"
+            movingToggle = "True"
+        EndIf  
+        If (lastKey = "Up") Or (lastKey = "W") Then
+            keyUp = "True"
+            movingToggle = "True"
+        ElseIf (lastKey = "Down") Or (lastKey = "S") Then
+            keyDown = "True"  
+            movingToggle = "True"
+        EndIf
+        If (lastKey = "LeftShift") Or (lastKey = "RightShift") Then 
+            BoostKey = "True"
+        EndIf  
+    EndIf
+    If (lastKey = "Space") Then 
+        reload = "True"
+    EndIf
+EndSub
+ 
+Sub OnKeyUp
+    lastKey = GraphicsWindow.LastKey 
+    If (lastKey = "Left") Or (lastKey = "A") Then
+        keyLeft = "False"
+    EndIf
+    If (lastKey = "Right") Or (lastKey = "D") Then
+        keyRight = "False"
+    EndIf
+    If (lastKey = "Up") Or (lastKey = "W") Then
+        keyUp = "False"
+    EndIf
+    If (lastKey = "Down") Or (lastKey = "S") Then
+        keyDown = "False"
+    EndIf  
+    If (lastKey = "LeftShift") Or (lastKey = "RightShift") Then 
+        BoostKey = "False"
+    EndIf
+    If (lastKey = "Return") And (gameplay = 1) Then 
+        GraphicsWindow.Title = "Saving. Please Wait" 
+        SaveCheckpoint()
+        GraphicsWindow.Title = "Checkpoint Saved" 
+    EndIf  
+    If (lastKey = "Escape") and (gameplay = 1) Then
+        escape = "True"
+    EndIf  
+    If (interactButton = "True") And (lastKey = "F") Then  
+        WhichInteraction2() 
+    EndIf  
+EndSub
+
+Sub OnMouseDown
+    If (gameplay = 2) or (gameplay = 4) Then
+        laserCreate = "True"
+    EndIf
+EndSub
+
+Sub OnMouseUp
+    laserCreate = "False"
+EndSub
+
+Sub WhichInteraction2
+    replayInvasionBool = "False" 
+    replayMazeBool = "False" 
+    If (WhichInteraction1 = "Animal Meatloaf Collect") Then
+        animalMeatloaf = "True"
+        amountCompleted = amountCompleted + 1
+        AB = 3
+        Shapes.Remove(meatloaf)
+        Controls.Remove(tip1) 
+    ElseIf (WhichInteraction1 = "Monster Meatloaf Collect") Then
+        monsterMeatloaf = "True"
+        amountCompleted = amountCompleted + 1
+        Shapes.Remove(meatloaf) 
+        Controls.Remove(tip2) 
+        maze = "True" 
+    ElseIf (WhichInteraction1 = "Ray Gun Collect") Then
+        rayGunCollected = "True"
+        If (AB = 4) Then 
+            AB = 5
+        EndIf
+        Shapes.Remove(rayGun) 
+        Controls.Remove(tip13) 
+    ElseIf (WhichInteraction1 = "Bacon Gun Collect") Then
+        baconGunCollected = "True"
+        amountCompleted = amountCompleted + 1
+        Shapes.Remove(baconGun) 
+        Controls.Remove(tip15) 
+    ElseIf (WhichInteraction1 = "Replay Invasion") Then
+        replayInvasionBool = "True" 
+    ElseIf (WhichInteraction1 = "Replay Maze") Then
+        replayMazeBool = "True"  
+    ElseIf (WhichInteraction1 = "ABK Door") Then 
+        GlitchType = "ABK" 
+    ElseIf (WhichInteraction1 = "MBK Door") Then 
+        GlitchType = "MBK"     
+    ElseIf (WhichInteraction1 = "AKB Door") Then 
+        GlitchType = "AKB"     
+    ElseIf (WhichInteraction1 = "MKB Door") Then 
+        GlitchType = "MKB" 
+    ElseIf (WhichInteraction1 = "AKL Door") Then 
+        GlitchType = "AKL"     
+    ElseIf (WhichInteraction1 = "ALK Door") Then 
+        GlitchType = "ALK"     
+    ElseIf (WhichInteraction1 = "MKL Door") Then 
+        GlitchType = "MKL"     
+    ElseIf (WhichInteraction1 = "MLK Door") Then 
+        GlitchType = "MLK"     
+    ElseIf (WhichInteraction1 = "MLL Door") Then 
+        GlitchType = "MLL"     
+    ElseIf (WhichInteraction1 = "Animal Meatloaf Interact") or (WhichInteraction1 = "Monster Meatloaf Interact") or (WhichInteraction1 = "Bacon Gun Interact") Then 
+        Epilogues = "True"    
+    EndIf  
+EndSub  
+
+Sub GetSpriteCoordinants
+    If (jSpriteRunning = "False") And (jSpriteDirection = "Right") Then 'Standing Right
+        x1 = x5
+        y1 = y5
+    ElseIf (jSpriteRunning = "False") And (jSpriteDirection = "Left") Then 'Standing Left
+        x1 = x5 + 180
+        y1 = y5 + 140 
+    ElseIf (jSpriteRunning = "True") And (jSpriteDirection = "Right") Then 'Running Right
+        x1 = x5 + 180
+        y1 = y5 + 190
+    ElseIf (jSpriteRunning = "True") And (jSpriteDirection = "Left") Then 'Running Left
+        x1 = x5 + 300
+        y1 = y5 + 400
+    EndIf   
+EndSub
+
+'''''''''' Create and get infomation from backgrounds / the world / environment ''''''''''
+
+Sub AreaCreate
+    Shapes.Remove(JohnnySprite0) 
+    GraphicsWindow.Clear()
+    If (gameplay = 1) Then 
+        saveTimeNew1 = Clock.ElapsedMilliseconds 'Saving data will only occur every thirty seconds and only in between clearing the screen and creating a new area. This way gameplay is not affected except for a small lag when moving to a new area. 
+        saveTimeDifference1 = saveTimeNew1 - saveTimeOld 
+        If (saveTimeDifference1 >= 30000) Then 
+            GraphicsWindow.Title = "Saving. Please Wait" 
+            SaveCheckpoint() 
+            GraphicsWindow.Title = "Checkpoint Saved" 
+        EndIf 
+    EndIf 
+    If (loc = "HL") Then 
+        GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(217, 207, 198) 
+        GraphicsWindow.DrawResizedImage(HomeLabImage, 0, 0, 1350, 650) 
+        PortalB = Shapes.AddImage(BluePortalImage)
+        Shapes.Zoom(PortalB, 0.8, 0.8)
+        Shapes.Move(PortalB, 500, 150)
+        PortalR = Shapes.AddImage(RedPortalImage)
+        Shapes.Zoom(PortalR, 0.8, 0.8)
+        Shapes.Move(PortalR, 730, 150)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True" 
+        If (monsterMeatloaf = "True") Then 
+            meatloaf1 = Shapes.AddImage(meatloafImage) 
+            Shapes.Zoom(meatloaf1, 0.70, 0.70) 
+            Shapes.Move(meatloaf1, 100, 400) 
+            tip9 = Controls.AddButton("Press <F> to interact with Monster Meatloaf", 80, 420) 
+        EndIf
+        If (animalMeatloaf = "True") Then 
+            meatloaf2 = Shapes.AddImage(meatloafImage) 
+            Shapes.Zoom(meatloaf2, 0.50, 0.50) 
+            Shapes.Move(meatloaf2, 100, 300) 
+            tip10 = Controls.AddButton("Press <F> to interact with Animal Meatloaf", 80, 330)
+        EndIf 
+        If (baconGunCollected = "True") Then 
+            baconGun = Shapes.AddImage(baconGunImage) 
+            Shapes.Zoom(baconGun, 0.80, 0.80) 
+            Shapes.Move(baconGun, 150, 240) 
+            tip11 = Controls.AddButton("Press <F> to interact with Bacon Gun", 100, 220)
+        EndIf
+        zoom = 0.17 
+        If (MB = 3) Then 
+            MB = 4
+        EndIf
+    ElseIf (loc = "AL") Then 
+        GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(217, 237, 236) 
+        GraphicsWindow.DrawResizedImage(AnimalLabImage, 0, 50, 1350, 650) 
+        PortalB = Shapes.AddImage(BluePortalImage)
+        Shapes.Zoom(PortalB, 0.8, 0.8)
+        Shapes.Move(PortalB, 500, 150)
+        PortalR = Shapes.AddImage(RedPortalImage)
+        Shapes.Zoom(PortalR, 0.8, 0.8)
+        Shapes.Move(PortalR, 730, 150)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True" 
+        tip14 = Controls.AddButton("Press <F> to Open Door", 550, 630) 
+        If (rayGunCollected = "False") Then 
+            rayGun = Shapes.AddImage(rayGunImage) 
+            Shapes.Zoom(rayGun, 0.80, 0.80) 
+            Shapes.Move(rayGun, 150, 240) 
+            tip13 = Controls.AddButton("Press <F> to collect Ray Gun", 100, 220)
+        EndIf
+        zoom = 0.17
+    ElseIf (loc = "ML") Then  
+        GraphicsWindow.BackgroundColor = GraphicsWindow.GetColorFromRGB(63, 68, 64) 
+        GraphicsWindow.DrawResizedImage(MonsterLabImage, 0, 0, 1350, 650) 
+        PortalB = Shapes.AddImage(BluePortalImage)
+        Shapes.Zoom(PortalB, 0.8, 0.8)
+        Shapes.Move(PortalB, 500, 150)
+        PortalR = Shapes.AddImage(RedPortalImage)
+        Shapes.Zoom(PortalR, 0.8, 0.8)
+        Shapes.Move(PortalR, 730, 150)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True" 
+        tip16 = Controls.AddButton("Press <F> to Open Door", 600, 630) 
+        If (baconGunCollected = "False") Then 
+            baconGun = Shapes.AddImage(baconGunImage) 
+            Shapes.Zoom(baconGun, 0.80, 0.80) 
+            Shapes.Move(baconGun, 150, 240) 
+            tip15 = Controls.AddButton("Press <F> to collect Bacon Gun", 100, 220)
+        EndIf
+        zoom = 0.17
+    ElseIf (loc = "AB") Then
+        If (MB = 3) Then 
+            MB = 4
+        EndIf
+        GraphicsWindow.BackgroundColor = "White"
+        GraphicsWindow.DrawResizedImage(AnimalBackyardImage, 0, 0, 1350, 650)
+        PortalB = Shapes.AddImage(BluePortalImage)
+        Shapes.Zoom(PortalB, 0.8, 0.8)
+        Shapes.Move(PortalB, 500, 150)
+        zoom = 0.15
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        tip5 = Controls.AddButton("Press <F> to Open Door", 1200, 200)
+        interactButton = "False"
+        If (AB = 1) Then  'This is the first time the player is visiting the Animal Backyard
+            gameplay = 0
+            Controls.Remove(tip5) 
+            IntroBackyard()
+        ElseIf (AB = 3) Then 'This is the first time the player is visiting the Animal Backyard after collecting the meatloaf
+            gameplay = 0   
+            Shapes.Remove(PortalB)
+            Controls.Remove(tip5) 
+            IntroInvasion()
+        ElseIf (AB = 5) Then 'The player has collected the ray gun and has come back to the alien cats
+            gameplay = 0    
+            Shapes.Remove(PortalB)
+            Controls.Remove(tip5) 
+            IntroInvasion2() 
+        ElseIf (AB = 2) or (AB = 6) Then 'Player is exploring
+            z5 = 3
+        ElseIf (AB = 0) Then ''Player has finished the main game
+            z5 = 3    
+            GraphicsWindow.FontSize = 15
+            GraphicsWindow.BrushColor = "Black" 
+            GraphicsWindow.FontBold = "True" 
+            tip3 = Controls.AddButton("Press <F> to Replay Alien Cat Invasion", 200, 470)
+            WhichInteraction1 = "Replay Invasion"
+            interactButton = "True"
+        ElseIf (AB = 4) Then 'This is a glitch. The player should not be in the animal backyard. 
+            reload = "True" 
+        EndIf
+     ElseIf (loc = "MB") Then
+        GraphicsWindow.BackgroundColor = "Black"
+        GraphicsWindow.DrawResizedImage(MonsterBackyardImage, 0, 0, 1350, 650)
+        PortalR = Shapes.AddImage(RedPortalImage)
+        Shapes.Zoom(PortalR, 0.8, 0.8)
+        Shapes.Move(PortalR, 730, 150)
+        interactButton = "False" 
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True"
+        tip6 = Controls.AddButton("Press <F> to Open Door", 1200, 200)
+        If (MB = 1) Then  'This is the first time the player is visiting the Monster Backyard
+            gameplay = 0
+            Controls.HideControl(tip6) 
+            IntroBackyard()
+        Else 'Player is exploring
+            z5 = 3
+        EndIf
+        zoom = 0.15
+    ElseIf (loc = "AK") Then
+        GraphicsWindow.BackgroundColor = "White" 
+        GraphicsWindow.DrawResizedImage(AnimalKitchenImage, 0, 0, 1350, 650)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True"
+        tip7 = Controls.AddButton("Press <F> to open door", 150, 20) 
+        tip12 = Controls.AddButton("Press <F> to open door", 850, 600) 
+        If (animalMeatloaf = "False") Then
+            meatloaf = Shapes.AddImage(meatloafImage)
+            Shapes.Zoom(meatloaf, 0.80, 0.80)
+            Shapes.Move(meatloaf, 480, 75)
+            tip1 = Controls.AddButton("Press <F> to Collect Meatloaf", 500, 70)
+        EndIf
+        zoom = 0.20
+    ElseIf (loc = "MK") Then
+        GraphicsWindow.BackgroundColor = "Black" 
+        GraphicsWindow.DrawResizedImage(MonsterKitchenImage, 0, 0, 1350, 650)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 10
+        GraphicsWindow.FontBold = "True"
+        tip8 = Controls.AddButton("Press <F> to open door", 150, 20) 
+        tip18 = Controls.AddButton("Press <F> to open door", 900, 600) 
+        If (monsterMeatloaf = "False") Then
+            meatloaf = Shapes.AddImage(meatloafImage)
+            Shapes.Zoom(meatloaf, 0.80, 0.80)
+            Shapes.Move(meatloaf, 500, 75)
+            tip2 = Controls.AddButton("Press <F> to Collect Meatloaf", 540, 70)
+        EndIf
+        zoom = 0.20   
+    ElseIf (loc = "IM") Then
+        GraphicsWindow.BackgroundColor = "White"
+        GraphicsWindow.DrawResizedImage(AnimalBackyardImage, 0, 0, 1350, 650)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontSize = 15
+        GraphicsWindow.FontBold = "True"
+        GraphicsWindow.FontItalic = "True"
+        GraphicsWindow.DrawText(1000, 590, "Johnny's Health")
+        GraphicsWindow.DrawText(50, 580, "Round")
+        GraphicsWindow.PenWidth = 10
+        GraphicsWindow.DrawRectangle(800, 620, 500, 30)
+        If (gameplay = 2) Then 
+            round1 = Controls.AddButton(round2 + "/3", 50, 600)
+        Elseif (gameplay = 4) Then
+            round1 = Controls.AddButton(round2, 50, 600)
+        EndIf
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FillRectangle(800, 620, JohnnyHealth, 30)
+        GraphicsWindow.FillRectangle(800, 620, 500, 30)
+        If (JohnnyHealth > 250) Then
+            GraphicsWindow.BrushColor = "Blue" 
+        ElseIf (JohnnyHealth <= 250) And (JohnnyHealth > 100) Then
+            GraphicsWindow.BrushColor = "Yellow" 
+        ElseIf (JohnnyHealth <= 100) Then
+            GraphicsWindow.BrushColor = "Red" 
+        EndIf
+        GraphicsWindow.FillRectangle(800, 620, JohnnyHealth, 30)
+        zoom = 0.15
+    ElseIf (loc = "LR") Then 
+        GraphicsWindow.DrawResizedImage(LivingRoomImage, 0, 0, 1360, 660)
+        GraphicsWindow.BrushColor = "Black"
+        GraphicsWindow.FontBold = "True" 
+        GraphicsWindow.FontSize = 10
+        tip17 = Controls.AddButton("Press <F> to Open Door", 0, 530)  
+        If (MB = 0) Then 'Player has completed the main game
+            GraphicsWindow.FontSize = 15
+            GraphicsWindow.BrushColor = "Black" 
+            tip4 = Controls.AddButton("Press <F> to Replay Monster Maze", 900, 300)
+            WhichInteraction1 = "Replay Maze"  
+            interactButton = "True"
+        EndIf
+        z5 = 3
+        zoom = 0.15
+    ElseIf (loc = "MM") Then 
+        mazeGate = Shapes.AddImage(mazeGateImage)
+        Shapes.Zoom(mazeGate, 0.30, 0.30)
+        Shapes.Move(mazeGate, 880, -45) 
+        If (gameplay = 3) Then 'Add Keys
+            For i = 1 To 10
+                mazeKey[i] = Shapes.AddImage(mazeKeyImage) 
+                Shapes.Zoom(mazeKey[i], 0.1, 0.1)
+            EndFor
+            k = 0
+            For i = 393 To 412 Step 2
+                k = k + 1
+                Shapes.Move(mazeKey[k], File.ReadLine(MonsterMazeCoordinants, i), File.ReadLine(MonsterMazeCoordinants, i+1)) 
+            EndFor
+        ElseIf (gameplay = 5) Then 'Add Orbs
+            For i = 1 To 200
+                GraphicsWindow.BrushColor = GraphicsWindow.GetColorFromRGB(Math.GetRandomNumber(255), Math.GetRandomNumber(255), Math.GetRandomNumber(255))
+                orbs[i] = Shapes.AddEllipse(20, 20) 
+                Shapes.Move(orbs[i], orbX[i], orbY[i])
+            EndFor
+            GraphicsWindow.BrushColor = "Black"   
+            mazeScore2 = Controls.AddButton("Score: 0", 1200, 70) 
+        EndIf    
+        GraphicsWindow.DrawResizedImage(MonsterMazeImage, 0, 0, 1360, 670) 
+        zoom = 0.15 
+    EndIf        
+EndSub
+
+Sub AreaCheck
+    If (loc = "HL") Then
+        HomeLab ()
+    ElseIf (loc = "AL") Then 
+        AnimalLab() 
+    ElseIf (loc = "ML") Then 
+        MonsterLab() 
+    ElseIf (loc = "AB") Then
+        AnimalBackyard ()
+    ElseIf (loc = "MB") Then
+        MonsterBackyard ()
+    ElseIf (loc = "AK") Then
+        AnimalKitchen()
+    ElseIf (loc = "MK") Then
+        MonsterKitchen()
+    ElseIf (loc = "IM") Then
+        InvasionMap()    
+    ElseIf (loc = "MM") Then 
+        MonsterMaze() 
+    ElseIf (loc = "LR") Then 
+        LivingRoom()
+    EndIf
+EndSub
+
+Sub HomeLab  
+    If (x0 >= 280) and (x0 <= 370) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Blue Portal
+        If (AB = 1) Or (AB = 2) Or (AB = 6) Or (AB = 0) Then 'Player is just exploring
+            loc = "AB"
+            AreaCreate()
+        ElseIf (AB = 3) Or (AB = 4) Or (AB = 5) Then 'Player is not allowed into the Animal Backyard until they complete Alien Cats Invasion
+            loc = "AL" 
+            AreaCreate()
+        EndIf
+        x0 = 320
+        y0 = -60
+        z5 = 3
+    EndIf
+    If (x0 >= 520) and (x0 <= 580) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Red Portal
+        z5 = 3
+        loc = "MB"
+        AreaCreate()
+        x0 = 550
+        y0 = -60
+    EndIf  
+    If (x0 < -220) or (y0 > 200) or (x0 > 1090) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+    If (x0 >= -85) And (x0 <= 10) And (y0 >= -170) And (y0 <= -130) Then 'Player can interact with the Bacon Gun
+        Controls.HideControl(tip9) 
+        Controls.HideControl(tip10) 
+        Controls.ShowControl(tip11)
+        WhichInteraction1 = "Bacon Gun Interact" 
+        interactButton = "True" 
+    ElseIf (x0 >= -120) And (x0 <= 5) And (y0 >= -80) And (y0 <= -21) Then 'Player can interact with the Animal Meatloaf
+        Controls.HideControl(tip9) 
+        Controls.ShowControl(tip10) 
+        Controls.HideControl(tip11) 
+        WhichInteraction1 = "Animal Meatloaf Interact"   
+        interactButton = "True" 
+    ElseIf (x0 >= -150) And (x0 <= 22) And (y0 >= 40) And (y0 <= 87) Then 'Player can interact with the Monster Meatloaf
+        Controls.ShowControl(tip9) 
+        Controls.HideControl(tip10) 
+        Controls.HideControl(tip11) 
+        WhichInteraction1 = "Monster Meatloaf Interact"  
+        interactButton = "True"  
+    Else
+        Controls.HideControl(tip9) 
+        Controls.HideControl(tip10) 
+        Controls.HideControl(tip11)     
+        interactButton = "False"
+    EndIf
+EndSub
+
+Sub AnimalLab  
+    If (x0 >= 280) and (x0 <= 370) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Blue Portal
+        loc = "HL"
+        AreaCreate()
+        x0 = 320
+        y0 = -60
+        z5 = 3
+    EndIf
+    If (x0 >= 520) and (x0 <= 580) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Red Portal
+        z5 = 3
+        loc = "MB"
+        AreaCreate()
+        x0 = 550
+        y0 = -60
+    EndIf  
+    If (x0 < -220) or (y0 > 200) or (x0 > 1090) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+    If (x0 >= -80) And (x0 <= -10) And (y0 >= -170) And (y0 <= -100) Then 'Player can collect the Ray Gun
+        Controls.ShowControl(tip13)
+        Controls.HideControl(tip14) 
+        WhichInteraction1 = "Ray Gun Collect"
+        interactButton = "True"  
+    ElseIf (x0 >= 330) And (x0 <= 410) And (y0 >= 140) And (y0 <= 190) Then 'Player has reached the Lab door
+        Controls.ShowControl(tip14) 
+        Controls.HideControl(tip13) 
+        WhichInteraction1 = "ALK Door"
+        interactButton = "True"  
+    Else
+        Controls.HideControl(tip13) 
+        Controls.HideControl(tip14) 
+        interactButton = "False"
+    EndIf
+EndSub
+
+Sub MonsterLab  
+    If (x0 >= 280) and (x0 <= 370) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Blue Portal
+        loc = "AB"
+        AreaCreate()
+        x0 = 320
+        y0 = -60
+        z5 = 3
+    EndIf
+    If (x0 >= 520) and (x0 <= 580) And (y0 >= -240) and (y0 <= -150) Then 'Player has reached the Red Portal
+        z5 = 3
+        loc = "HL"
+        AreaCreate()
+        x0 = 550
+        y0 = -60
+    EndIf  
+    If (x0 < -220) or (y0 > 200) or (x0 > 1090) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+    If (x0 >= -80) And (x0 <= -10) And (y0 >= -170) And (y0 <= -100) Then 'Player can collect the Bacon Gun
+        Controls.ShowControl(tip15)
+        Controls.HideControl(tip16) 
+        WhichInteraction1 = "Bacon Gun Collect"
+        interactButton = "True"  
+    ElseIf (x0 >= 385) And (x0 <= 475) And (y0 >= 100) And (MB <> 3) Then 'The x and y coordinants check if player has reached the Living Room Door. Then it checks if MB = 3, because if it is, then player cannot enter the living room because they just escaped from monster parents.
+        Controls.ShowControl(tip16) 
+        Controls.HideControl(tip15) 
+        WhichInteraction1 = "MLL Door"
+        interactButton = "True"  
+    Else
+        Controls.HideControl(tip15) 
+        Controls.HideControl(tip16) 
+        interactButton = "False"
+    EndIf
+EndSub
+    
+Sub AnimalBackyard
+    If (AB = 4) Then 'This is a glitch. The player should not be in the animal backyard. 
+        reload = "True" 
+    EndIf
+    If (x0 >= 280) and (x0 <= 370) and (y0 <= -150) And (y0 >= -240) Then 'Player has reached the Blue Portal
+        z5 = 3
+        loc = "HL"
+        AreaCreate()
+        x0 = 320
+        y0 = -60
+    EndIf
+    If (x0 >= 950) and (y0 >= -140) and (y0 <= -80) Then 'Player has reached the kitchen door
+        Controls.ShowControl(tip5) 
+        interactButton = "True"
+        WhichInteraction1 = "ABK Door" 
+    Else
+        Controls.HideControl(tip5)     
+        If (AB = 0) Then 
+            WhichInteraction1 = "Replay Invasion"
+            interactButton = "True"
+        ElseIf (AB <> 0) Then 
+            interactButton = "False"
+        EndIf
+    EndIf    
+    If (x0 < -220) or (y0 > 200) or (x0 > 1010) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+EndSub
+    
+Sub MonsterBackyard
+    If (x0 >= 520) and (x0 <= 580) and (y0 >= -240) And (y0 <= -180) Then 'Player has reached the Red Portal
+        z5 = 3
+        loc = "HL"
+        AreaCreate()
+        x0 = 550
+        y0 = -60
+    EndIf
+    If (x0 >= 1000) and (y0 >= -110) and (y0 <= -60) Then 'Player has reached kitchen door
+        Controls.ShowControl(tip6) 
+        interactButton = "True"
+        WhichInteraction1 = "MBK Door" 
+    Else
+        Controls.HideControl(tip6)     
+        interactButton = "False"
+    EndIf  
+    If (x0 < -220) or (y0 > 200) or (x0 > 1040) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+EndSub
+
+Sub AnimalKitchen
+    If (x0 < -212) Or (y0 > -155) Then 'Player has reached the far west edge
+        If (x0 < 52) Then 
+            z5 = 2 
+        EndIf
+    EndIf  
+    If (y0 < -336) Then 'Player has reached the far north edge
+        z5 = 2 
+    EndIf  
+    If (x0 > 226) And (x0 < 815) And (y0 < -242) Then 'Player has reached the east part of the north edge
+        z5 = 2 
+    EndIf  
+    If (x0 < 52) And (y0 > -155) Then 'Player has reached the west part of the south edge
+        z5 = 2 
+    EndIf  
+    If (y0 > 110) And (x0 > 500) Then 'Player has reached the east part of the south edge
+        z5 = 2 
+    EndIf  
+    If (y0 > -50) and (x0 > 52) And (x0 < 500) Then 'Player has reached the centre of the south edge 
+        z5 = 2 
+    EndIf  
+    If (x0 > 830) Then 'Player has reached the far east edge
+        z5 = 2    
+    EndIf  
+    If (x0 < 400) And (x0 > 250) And (y0 < -235) And (animalMeatloaf = "False") Then 'Player has reached the meatloaf
+        Controls.ShowControl(tip1)
+        Controls.HideControl(tip7) 
+        interactButton = "True"
+        WhichInteraction1 = "Animal Meatloaf Collect" 
+    ElseIf (x0 > -60) And (x0 < 28) And (y0 < -293)  Then 'Player has reached the backyard door
+        Controls.HideControl(tip1)
+        Controls.HideControl(tip12) 
+        If (AB = 4) Then 'Player is not allowed to enter the backyard. 
+            z5 = 2
+            Controls.HideControl(tip7) 
+        Else
+            Controls.ShowControl(tip7) 
+            interactButton = "True" 
+            WhichInteraction1 = "AKB Door" 
+        EndIf
+    ElseIf (x0 >= 600) And (x0 <= 720) and (y0 >= 100) Then 'Player has reached the living room door
+        Controls.HideControl(tip1) 
+        Controls.HideControl(tip7) 
+        Controls.ShowControl(tip12)
+        interactButton = "True" 
+        WhichInteraction1 = "AKL Door"  
+    Else
+        Controls.HideControl(tip1)
+        Controls.HideControl(tip7)
+        Controls.HideControl(tip12) 
+        interactButton = "False"
+    EndIf
+EndSub
+
+Sub MonsterKitchen
+    If (x0 < -212) Or (y0 > -155) Then 'Player has reached the far west edge
+        If (x0 < 52) Then 
+            z5 = 2 
+        EndIf
+    EndIf  
+    If (y0 < -336) Then 'Player has reached the far north edge
+        z5 = 2 
+    EndIf  
+    If (x0 > 226) And (y0 < -242) Then 'Player has reached the east part of the north edge
+        z5 = 2 
+    EndIf  
+    If (x0 < 52) And (y0 > -155) Then 'Player has reached the west part of the south edge
+        z5 = 2 
+    EndIf
+    If (y0 > 110) Then 'Player has reached the east part of the south edge
+        z5 = 2 
+    EndIf 
+    If (y0 > -50) and (x0 > 52) And (x0 < 580) Then 'Player has reached the centre of the south edge 
+        z5 = 2 
+    EndIf  
+    If (x0 > 910) Then 'Player has reached the far east edge
+        z5 = 2    
+    EndIf
+    If (x0 < 410) And (x0 > 300) And (y0 < -210)  And (monsterMeatloaf = "False") Then 'Player has reached the meatloaf
+        Controls.ShowControl(tip2) 
+        Controls.HideControl(tip8) 
+        Controls.HideControl(tip18) 
+        interactButton = "True"
+        WhichInteraction1 = "Monster Meatloaf Collect" 
+    ElseIf (x0 > -60) And (x0 < 28) And (y0 < -293)  Then 'Player has reached the backyard door
+        Controls.ShowControl(tip8) 
+        Controls.HideControl(tip2) 
+        Controls.HideControl(tip18) 
+        interactButton = "True"
+        WhichInteraction1 = "MKB Door"
+    ElseIf (x0 >= 655) And (x0 <= 800) and (y0 >= 70) Then 'Player has reached the living room door
+        Controls.HideControl(tip2) 
+        Controls.HideControl(tip8) 
+        Controls.ShowControl(tip18)
+        interactButton = "True" 
+        WhichInteraction1 = "MKL Door"  
+    Else
+        Controls.HideControl(tip2)
+        Controls.HideControl(tip8)
+        Controls.HideControl(tip18) 
+        interactButton = "False"
+    EndIf
+EndSub
+
+Sub InvasionMap
+    If (x0 < -200) or (y0 > 200) or (x0 > 1010) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+EndSub
+
+Sub MonsterMaze 
+    If (x0 < -220) or (y0 > 200) or (x0 > 1095) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+    If (x0 > 690) And (y0 < -260) Then 'Player has reached the staircase
+        If (keysCollected = 10) Then 
+            gameplay = 0
+            MazeEpilogue() 
+        Else
+            z5 = 2 
+        EndIf
+    EndIf
+    'Light brown barricades  
+    If (x0 > 300) And (x0 < 480) And (y0 > 140) Then 'Player has reached Capital Pi shaped barricade     ∏ 
+        z5 = 2
+    EndIf
+    If (x0 > 180) And (x0 < 220) And (y0 > 140) Then 'Player has reached the west Vertical Wall.     |
+        z5 = 2
+    EndIf 
+    If (x0 > 560) And (x0 < 590) And (y0 > 140) Then 'Player has reached the middle Vertical Wall.     |
+        z5 = 2
+    EndIf 
+    If (x0 > 700) And (x0 < 735) And (y0 > 140) Then 'Player has reached the east Vertical Wall.     |
+        z5 = 2
+    EndIf 
+    If (x0 > 560) And (x0 < 730) And (y0 > 60) And (y0 < 120) Then 'Player has reached the Horizontal Wall.     ⎯
+        z5 = 2
+    EndIf 
+    If (x0 > 180) And (x0 < 460) And (y0 > 45) And (y0 < 115) Then 'Player has reached the horizontal part of the Uptack shaped barrier.     丄
+        z5 = 2
+    EndIf 
+    If (x0 > 280) And (x0 < 345) And (y0 > -50) And (y0 < 115) Then 'Player has reached the vertical part of the Uptack shaped barrier.     丄
+        z5 = 2
+    EndIf 
+    'Dark brown barriers
+    If (x0 > 430) And (x0 < 470) And (y0 > -82) And (y0 < 05) Then 'Player has reached the bottom of the Cave Opening     
+        z5 = 2
+    EndIf  
+    If (x0 > 430) And (x0 < 470) And (y0 > -215) And (y0 < -100) Then 'Player has reached the top of the Cave Opening
+        z5 = 2
+    EndIf  
+    If (x0 > 430) And (x0 < 605) And (y0 > -215) And (y0 < -155) Then 'Player has reached the north wall of the Cave
+        z5 = 2
+    EndIf  
+    If (x0 > 580) And (x0 < 605) And (y0 > -215) And (y0 < 25) Then 'Player has reached the east wall of the Cave
+        z5 = 2
+    EndIf  
+    If (x0 > 430) And (x0 < 605) And (y0 > -35) And (y0 < 25) Then 'Player has reached the south wall of the Cave
+        z5 = 2
+    EndIf  
+    If (x0 > 165) And (x0 < 225) And (y0 > -220) And (y0 < 20) Then 'Player has reached the vertical part of the west Right tack.     ⊢
+        z5 = 2
+    EndIf  
+    If (x0 > 165) And (x0 < 340) And (y0 > -135) And (y0 < -65) Then 'Player has reached the horizontal part of the west Right tack.     ⊢
+        z5 = 2
+    EndIf  
+    If (x0 > 685) And (x0 < 745) And (y0 > -229) And (y0 < 20) Then 'Player has reached the vertical part of the east Right tack.     ⊢
+        z5 = 2
+    EndIf  
+    If (x0 > 685) And (x0 < 860) And (y0 > -135) And (y0 < -65) Then 'Player has reached the horizontal part of the east Right tack.     ⊢
+        z5 = 2
+    EndIf 
+    'Green and silver barricades
+    If (x0 > 830) And (x0 < 875) And (y0 > -40) And (y0 < 105) Then 'Player has reached the Vertical Wall.     |
+        z5 = 2
+    EndIf
+    If (x0 > 820) And (x0 < 850) And (y0 > 130) Then 'Player has vertical part of the Capital Gamma shaped barricade.     Γ
+        z5 = 2
+    EndIf
+    If (x0 > 820) And (x0 < 960) And (y0 > 130) And (y0 < 185) Then 'Player has horizontal part of the Capital Gamma shaped barricade.     Γ
+        z5 = 2
+    EndIf
+    If (x0 > 985) And (y0 > 45) And (y0 < 110) Then 'Player has hroizontal part of the Left tack.     ⊣
+        z5 = 2
+    EndIf
+    If (x0 > 1075) And (y0 > -30) Then 'Player has vertical part of the Left tack.     ⊣
+        z5 = 2
+    EndIf
+    If (x0 > 10) And (x0 < 80) And (y0 > -35) And (y0 < 85) Then 'Player has north Box.
+        z5 = 2
+    EndIf
+    If (x0 > 5) And (x0 < 85) And (y0 > 138) Then 'Player has south Box.
+        z5 = 2
+    EndIf
+    'Red barricades
+    If (x0 > -165) And (x0 < -115) And (y0 > -115) And (y0 < 175) Then 'Player has Vertical Wall.
+        z5 = 2
+    EndIf  
+    If (x0 > 950) And (x0 < 1010) And (y0 > -225) And (y0 < 25) Then 'Player has vertical part of the Right tack.     ⊢
+        z5 = 2
+    EndIf  
+    If (x0 > 950) And (y0 > -140) And (y0 < -70) Then 'Player has horizontal part of the Right tack.     ⊢
+        z5 = 2
+    EndIf  
+    'Blue and black barricades
+    If (x0 > 845) And (x0 < 895) And (y0 < -170) Then 'Player has reached the Vertical Wall.     |
+        z5 = 2
+    EndIf
+    If (x0 > 570) And (y0 < -355) Then 'Player has reached the east Pa shaped barricade.     ப
+        z5 = 2
+    EndIf
+    If (x0 > 300) And (x0 < 475) And (y0 < -355) Then 'Player has reached the west Pa shaped barricade.     ப
+        z5 = 2
+    EndIf
+    If (x0 > 565) And (y0 > -310) And (y0 < -250) Then 'Player has reached the Horizontal Wall.     ⎯
+        z5 = 2
+    EndIf
+    If (x0 > 180) And (x0 < 470) And (y0 > -310) And (y0 < -250) Then 'Player has reached the horizontal part of the T shaped barricade.     Τ
+        z5 = 2
+    EndIf
+    If (x0 > 295) And (x0 < 350) And (y0 > -310) And (y0 < -180) Then 'Player has reached the vertical part of the T shaped barricade.     Τ
+        z5 = 2
+    EndIf
+    If (x0 < -100) And (y0 > -340) And (y0 < -280) Then 'Player has reached the horizontal part of the L shaped barricade.     L
+        z5 = 2
+    EndIf
+    If (x0 < -215) And (y0 < 300) Then 'Player has reached the vertical part of the L shaped barricade.     L
+        z5 = 2
+    EndIf
+    'Purple barricades
+    If (x0 > 10) And (x0 < 95) And (y0 < -345) Then 'Player has reached the north Box. 
+        z5 = 2
+    EndIf
+    If (x0 > 10) And (x0 < 85) And (y0 > -305) And (y0 < -185) Then 'Player has reached the south Box. 
+        z5 = 2
+    EndIf
+    If (x0 < -95) And (y0 > -245) And (y0 < -180) Then 'Player has reached the north/west Horizontal Wall.     ⎯
+        z5 = 2
+    EndIf
+    If (x0 > -60) And (x0 < 90) And (y0 > -140) And (y0 < -75) Then 'Player has reached the south/east Horizontal Wall.     ⎯
+        z5 = 2
+    EndIf
+    If (x0 > -180) And (x0 < 215) And (y0 < -355) Then 'Player has reached the Vertical Wall.     |
+        z5 = 2
+    EndIf
+EndSub
+
+Sub LivingRoom
+    If (x0 < -220) or (y0 > 200) or (x0 > 1090) or (y0 < -360) Then 'Player has reached the edge of the map
+        z5 = 2
+    EndIf
+    If (x0 > 760) And (y0 <= -270) Then 'Player has reached the staircase  
+        z5 = 2
+    EndIf
+    If (x0 >= 700) And (x0 <= 760) And (y0 <= -340) Then 
+        Shapes.Animate(JohnnySprite0, x4+500, y4-100, 3000) 
+        Program.Delay(3000) 
+        loc = "ML" 
+        AreaCreate()
+        x0 = 380
+        y0 = 100
+        z5 = 3
+    EndIf
+    If (x0 <= -160) And (y0 >= 90) Then 'Player has reached the kitchen door
+        Controls.ShowControl(tip17) 
+        interactButton = "True" 
+        WhichInteraction1 = "MLK Door"
+    Else   
+        Controls.HideControl(tip17) 
+        If (MB <> 0) Then 
+            interactButton = "False"
+        EndIf
+    EndIf
+EndSub  
+
+'''''''''' Highscores ''''''''''
+
+'Alien Cat Invasion
+
+Sub HighscoreCheck1
+    IveRunOutOfVariableNamesA2 = Clock.ElapsedMilliseconds
+    time = Math.Round(IveRunOutOfVariableNamesA2 - IveRunOutOfVariableNamesA1)  'Time in miliseconds
+    score = Math.Round((time - laserNumb + round2)/10)
+    time = Math.Round(time/1000) 'Time in seconds
+    z2 = File.ReadLine(AlienInvasionScores, 1) 
+    For i = 5 To z2 Step 4
+        If (score >= File.ReadLine(AlienInvasionScores, i)) Then
+            q = i 'Location where score has to move to
+            w = i - 1 'Location where round number has to move to
+            e = i - 2 'Location where time has to move to
+            r = i - 3 'Location where name has to move to
+            LoadNewScores1()  'Rewrite the leaderboard
+            i = z2
+        EndIf
+    EndFor  
+EndSub
+
+Sub LoadNewScores1  'I cannot explain this math. I thought my math was right. But it was wrong so I changed a few numbers, did some trials, and foudnt he right numbers but I do not know why they are right    
+    z2 = File.ReadLine(AlienInvasionScores, 1) + 4   'Move scores down
+    For i = z2 To q Step -4                      
+        t = i - 4
+        File.WriteLine(AlienInvasionScores, i, File.ReadLine(AlienInvasionScores, t))
+    EndFor 
+    t = 0
+    z2 = File.ReadLine(AlienInvasionScores, 1) + 3
+    For i = z2 To w Step -4                      
+        t = i - 4
+        File.WriteLine(AlienInvasionScores, i, File.ReadLine(AlienInvasionScores, t))
+    EndFor
+    t = 0
+    z2 = File.ReadLine(AlienInvasionScores, 1) + 2 
+    For i = z2 To e Step -4
+        t = i - 4 
+        File.WriteLine(AlienInvasionScores, i, File.ReadLine(AlienInvasionScores, t))
+    EndFor 
+    z2 = File.ReadLine(AlienInvasionScores, 1) + 1
+    t = 0
+    For i = z2 To r Step -4
+        t = i - 4 
+        File.WriteLine(AlienInvasionScores, i, File.ReadLine(AlienInvasionScores, t))
+    EndFor 
+    File.WriteLine(AlienInvasionScores, r, name0)  'Write player's score
+    File.WriteLine(AlienInvasionScores, e, round2)
+    File.WriteLine(AlienInvasionScores, w, time)
+    File.WriteLine(AlienInvasionScores, q, score) 
+    File.WriteLine(AlienInvasionScores, 1, (File.ReadLine(AlienInvasionScores, 1) + 4)) 'Write the new amount of lines in the file
+    File.WriteLine(AlienInvasionScores, (File.ReadLine(AlienInvasionScores, 1) - 1), 0)  'These are the defualt variables that need to be at the bottom of the file. While I was testing it, onyl half of these variables moved. So this line writes the other half 'Write the new amount of lines in the file
+    File.WriteLine(AlienInvasionScores, (File.ReadLine(AlienInvasionScores, 1)), 0)
+EndSub
+
+Sub CreateLeaderboard1
+    GraphicsWindow.Clear()
+    leaderboardScores = "" 'Start fresh
+    amount = 0
+    If (File.ReadLine(AlienInvasionScores, 2) = "Empty") Then 'If the first name is empty then that means there is nothing.
+        nothing = "True"
+    Else
+        nothing = "False"    
+        z2 = File.ReadLine(AlienInvasionScores, 1) - 4 'Because the last 4 should be Empty 
+        For i = 2 To z2 Step 4
+            If (File.ReadLine(AlienInvasionScores, i) <> "Empty") And (File.ReadLine(AlienInvasionScores, i) <> " ") And (File.ReadLine(AlienInvasionScores, i) <> "")  Then
+                 amount = amount + 1
+                 If (File.ReadLine(AlienInvasionScores, i) = name0) Then
+                     leaderboardScores["name"][amount] = "You"
+                Else
+                    leaderboardScores["name"][amount] = File.ReadLine(AlienInvasionScores, i) 
+                EndIf
+                leaderboardScores["round"][amount] = File.ReadLine(AlienInvasionScores, i+1)
+                leaderboardScores["time"][amount] = File.ReadLine(AlienInvasionScores, i+2)
+                leaderboardScores["score"][amount] = File.ReadLine(AlienInvasionScores, i+3) 
+            EndIf
+        EndFor
+        minimumScroll2 = 1
+        If (Array.GetItemCount(leaderboardScores["name"]) <= 10) Then
+            maximumScroll2 = Array.GetItemCount(leaderboardScores["name"])
+        ElseIf (Array.GetItemCount(leaderboardScores["name"]) > 10) Then
+            maximumScroll2 = 10
+        EndIf  
+    EndIf  
+    CreateLeaderboard2()
+EndSub
+ 
+Sub CreateLeaderboard2
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = "Black"
+    GraphicsWindow.FontBold = "True" 
+    GraphicsWindow.FontSize = 50
+    GraphicsWindow.BrushColor = "White"
+    GraphicsWindow.Title = "Alien Cat Invasion" 
+    GraphicsWindow.DrawText(500, 20, "LEADERBOARD")
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 10
+    back = Controls.AddButton("← Back", 20, 10)
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.BrushColor = "White"
+    If (nothing = "True") Then 
+        GraphicsWindow.DrawText(180, 110, "There are no scores as yet") 
+    ElseIf (nothing = "False") Then
+        GraphicsWindow.DrawText(200, 110, "Name")
+        GraphicsWindow.DrawText(500, 110, "Round Completed")
+        GraphicsWindow.DrawText(850, 110, "Time Survived (seconds)")
+        GraphicsWindow.DrawText(1200, 110, "Score")
+        y = 110
+        GraphicsWindow.BrushColor = "Black"
+        If (minimumScroll2 > 1) Then
+            scrollUp = Controls.AddButton("↑", 30, 110)
+        EndIf
+        If (maximumScroll2 < Array.GetItemCount(leaderboardScores["name"])) and (Array.GetItemCount(leaderboardScores["name"]) > 10) Then  
+            scrollDown = Controls.AddButton("↓", 30, 600)
+        EndIf      
+        For i = minimumScroll2 To maximumScroll2
+            y = y + 50
+            If (leaderboardScores["score"][i] >= 80000) Then 'Gold Tier
+                tierColour = "Yellow"
+            ElseIf (leaderboardScores["score"][i] >= 50000) And (leaderboardScores["scores"][i] < 80000) Then  'Silver Tier
+                tierColour = "Cyan"
+            ElseIf (leaderboardScores["score"][i] >= 30000) And (leaderboardScores["score"][i] < 50000) Then  'Bronze tier
+                tierColour = "Magenta"
+            ElseIf (leaderboardScores["score"][i] < 30000) Then  'Others
+                tierColour = "Lime"
+            EndIf   
+            GraphicsWindow.BrushColor = tierColour
+            GraphicsWindow.DrawText(80, y, i + ")")
+            GraphicsWindow.DrawText(180, y, leaderboardScores["name"][i])
+            If (Text.GetLength(leaderboardScores["name"][i]) > 23) Then 'Name is too long 
+                GraphicsWindow.BrushColor = "Black"
+                GraphicsWindow.FillRectangle(430, y, 1350, 650) 'If the name is too long, then this will create a black rectangle to hide the rest of the name 
+                GraphicsWindow.BrushColor = tierColour
+                GraphicsWindow.DrawText(430, y, "...")
+            EndIf 
+            GraphicsWindow.DrawText(560, y, leaderboardScores["round"][i])
+            GraphicsWindow.DrawText(900, y, leaderboardScores["time"][i])
+            GraphicsWindow.DrawText(1200, y, leaderboardScores["score"][i])
+        EndFor
+    EndIf  
+    Controls.ButtonClicked = ButtonCheck5
+    z9 = "True"
+    z11 = 0
+    While (z9 = "True") 
+        If (z11 = 1) Then 
+            z9 = "False"
+            CreateLeaderboard2()
+        ElseIf (z11 = 2) Then 
+            z9 = "False"
+            If (leaderBackBool = "Title") Then 
+                TitleScreen1()
+            ElseIf (leaderBackBool =  "Minigame") Then 
+                z8 = 1
+            EndIf
+        EndIf
+    EndWhile   
+EndSub
+
+Sub ButtonCheck5
+    If (Controls.LastClickedButton = scrollUp) Then
+        minimumScroll2 = minimumScroll2 - 1
+        maximumScroll2 = maximumScroll2 - 1
+        z11 = 1
+    ElseIf (Controls.LastClickedButton = scrollDown) Then
+        minimumScroll2 = minimumScroll2 + 1
+        maximumScroll2 = maximumScroll2 + 1
+        z11 = 1
+    ElseIf (Controls.LastClickedButton = back) Then
+        z11 = 2 
+    EndIf
+EndSub
+
+'Monster Maze Escape
+
+Sub HighscoreCheck2
+    IveRunOutOfVariableNamesB2 = Clock.ElapsedMilliseconds
+    time = Math.Round(IveRunOutOfVariableNamesB2 - IveRunOutOfVariableNamesB1)  'Time in miliseconds
+    score = Math.Round((time + mazeScore1 - penalty)/10)
+    time = Math.Round(time/1000) 'Time in seconds
+    z2 = File.ReadLine(MonsterMazeScores, 1) 
+    For i = 4 To z2 Step 3
+        If (score >= File.ReadLine(MonsterMazeScores, i)) Then
+            q = i 'Location where score has to move to
+            w = i - 1 'Location where time has to move to
+            e = i - 2 'Location where score has to move to
+            LoadNewScores2()  'Rewrite the leaderboard
+            i = z2
+        EndIf
+    EndFor  
+EndSub
+
+Sub LoadNewScores2  'I cannot explain this math. I thought my math was right. But it was wrong so I changed a few numbers, did some trials, and found the right numbers but I do not know why they are right    
+    z2 = File.ReadLine(MonsterMazeScores, 1) + 3   'Move scores down
+    For i = z2 To q Step -3                     
+        t = i - 3
+        File.WriteLine(MonsterMazeScores, i, File.ReadLine(MonsterMazeScores, t))
+    EndFor 
+    t = 0
+    z2 = File.ReadLine(MonsterMazeScores, 1) + 2
+    For i = z2 To w Step -3                      
+        t = i - 3
+        File.WriteLine(MonsterMazeScores, i, File.ReadLine(MonsterMazeScores, t))
+    EndFor
+    t = 0
+    z2 = File.ReadLine(MonsterMazeScores, 1) + 1
+    For i = z2 To e Step -3
+        t = i - 3 
+        File.WriteLine(MonsterMazeScores, i, File.ReadLine(MonsterMazeScores, t))
+    EndFor 
+    File.WriteLine(MonsterMazeScores, e, name0) 'Write new scores
+    File.WriteLine(MonsterMazeScores, w, time)
+    File.WriteLine(MonsterMazeScores, q, score) 
+    File.WriteLine(MonsterMazeScores, 1, (File.ReadLine(MonsterMazeScores, 1) + 3)) 'Write the new amount of lines in the file
+    File.WriteLine(MonsterMazeScores, (File.ReadLine(MonsterMazeScores, 1) - 1), 0)  'These are the defualt variables that need to be at the bottom of the file. While I was testing it, onyl half of these variables moved. So this line writes the other half 
+    File.WriteLine(MonsterMazeScores, (File.ReadLine(MonsterMazeScores, 1)), 0)
+EndSub
+
+Sub CreateLeaderboard3
+    GraphicsWindow.Clear()
+    leaderboardScores = "" 'Start fresh
+    amount = 0
+    If (File.ReadLine(MonsterMazeScores, 2) = "Empty") Then 'If the first name is empty then that means there is nothing.
+        nothing = "True"
+    Else
+        nothing = "False"    
+        z2 = File.ReadLine(MonsterMazeScores, 1) - 3 'Because the last 2 should be Empty 
+        For i = 2 To z2 Step 3
+            If (File.ReadLine(MonsterMazeScores, i) <> "Empty") And (File.ReadLine(MonsterMazeScores, i) <> " ") And (File.ReadLine(MonsterMazeScores, i) <> "")  Then
+                 amount = amount + 1
+                 If (File.ReadLine(MonsterMazeScores, i) = name0) Then
+                     leaderboardScores["name"][amount] = "You"
+                Else
+                    leaderboardScores["name"][amount] = File.ReadLine(MonsterMazeScores, i) 
+                EndIf
+                leaderboardScores["time"][amount] = File.ReadLine(MonsterMazeScores, i+1)
+                leaderboardScores["score"][amount] = File.ReadLine(MonsterMazeScores, i+2) 
+            EndIf
+        EndFor
+        minimumScroll3 = 1
+        If (Array.GetItemCount(leaderboardScores["name"]) <= 10) Then
+            maximumScroll3 = Array.GetItemCount(leaderboardScores["name"])
+        ElseIf (Array.GetItemCount(leaderboardScores["name"]) > 10) Then
+            maximumScroll3 = 10
+        EndIf  
+    EndIf  
+    CreateLeaderboard4()
+EndSub
+ 
+Sub CreateLeaderboard4
+    GraphicsWindow.Clear()
+    GraphicsWindow.BackgroundColor = "Black"
+    GraphicsWindow.FontBold = "True" 
+    GraphicsWindow.FontSize = 50
+    GraphicsWindow.BrushColor = "White"
+    GraphicsWindow.Title = "Monster Maze Escape" 
+    GraphicsWindow.DrawText(500, 20, "LEADERBOARD")
+    GraphicsWindow.BrushColor = "Black"
+    GraphicsWindow.FontSize = 10
+    back = Controls.AddButton("← Back", 20, 10)
+    GraphicsWindow.FontSize = 20
+    GraphicsWindow.BrushColor = "White"
+    If (nothing = "True") Then 
+        GraphicsWindow.DrawText(180, 110, "There are no scores as yet") 
+    ElseIf (nothing = "False") Then
+        GraphicsWindow.DrawText(200, 110, "Name")
+        GraphicsWindow.DrawText(700, 110, "Time Survived (seconds)")
+        GraphicsWindow.DrawText(1100, 110, "Score")
+        y = 110
+        GraphicsWindow.BrushColor = "Black"
+        If (minimumScroll3 > 1) Then
+            scrollUp = Controls.AddButton("↑", 30, 110)
+        EndIf
+        If (maximumScroll3 < Array.GetItemCount(leaderboardScores["name"])) and (Array.GetItemCount(leaderboardScores["name"]) > 10) Then  
+            scrollDown = Controls.AddButton("↓", 30, 600)
+        EndIf      
+        For i = minimumScroll3 To maximumScroll3
+            y = y + 50
+            If (leaderboardScores["score"][i] >= 8000) Then 'Gold Tier
+                tierColour = "Yellow"
+            ElseIf (leaderboardScores["score"][i] >= 5000) And (leaderboardScores["scores"][i] < 8000) Then  'Silver Tier
+                tierColour = "Cyan"
+            ElseIf (leaderboardScores["score"][i] >= 2000) And (leaderboardScores["score"][i] < 5000) Then  'Bronze tier
+                tierColour = "Magenta"
+            ElseIf (leaderboardScores["score"][i] < 2000) Then  'Others
+                tierColour = "Lime"
+            EndIf   
+            GraphicsWindow.BrushColor = tierColour
+            GraphicsWindow.DrawText(80, y, i + ")")
+            GraphicsWindow.DrawText(180, y, leaderboardScores["name"][i])
+            If (Text.GetLength(leaderboardScores["name"][i]) > 40) Then 'Name is too long 
+                GraphicsWindow.BrushColor = "Black"
+                GraphicsWindow.FillRectangle(630, y, 1350, 650) 'If the name is too long, then this will create a black rectangle to hide the rest of the name 
+                GraphicsWindow.BrushColor = tierColour
+                GraphicsWindow.DrawText(630, y, "...")
+            EndIf 
+            GraphicsWindow.DrawText(750, y, leaderboardScores["time"][i])
+            GraphicsWindow.DrawText(1100, y, leaderboardScores["score"][i])
+        EndFor
+    EndIf  
+    Controls.ButtonClicked = ButtonCheck6
+    z14 = "True"
+    z13 = 0
+    While (z14 = "True") 
+        If (z13 = 1) Then 
+            z14 = "False"
+            CreateLeaderboard4()
+        ElseIf (z13 = 2) Then 
+            z14 = "False"
+            If (leaderBackBool = "Title") Then 
+                TitleScreen1()
+            ElseIf (leaderBackBool =  "Minigame") Then 
+                z8 = 1
+            EndIf
+        EndIf
+    EndWhile   
+EndSub
+
+Sub ButtonCheck6
+    If (Controls.LastClickedButton = scrollUp) Then
+        minimumScroll3 = minimumScroll3 - 1
+        maximumScroll3 = maximumScroll3 - 1
+        z13 = 1
+    ElseIf (Controls.LastClickedButton = scrollDown) Then
+        minimumScroll3 = minimumScroll3 + 1
+        maximumScroll3 = maximumScroll3 + 1
+        z13 = 1
+    ElseIf (Controls.LastClickedButton = back) Then
+        z13 = 2 
+    EndIf
+EndSub
